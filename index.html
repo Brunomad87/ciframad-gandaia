@@ -1,0 +1,4189 @@
+<!DOCTYPE html><html lang="pt-BR" data-t="dark"><head><meta name="robots" content="noindex">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CIFRA MAD — GANDAIA · 05.12</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#fff;--fg:#14161a;--dim:#6b7280;--ac:#c2410c;--bar:#f4f5f7;--ln:#e3e5e9;--ok:#15803d}
+html[data-t=dark]{--bg:#0e1012;--fg:#e9ecef;--dim:#8b939c;--ac:#ff9147;--bar:#181b1f;--ln:#282d33;--ok:#4ade80}
+html,body{margin:0;background:var(--bg);color:var(--fg);
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+#bar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:8px;
+ padding:calc(env(safe-area-inset-top) + 7px) 10px 7px;background:var(--bar);border-bottom:1px solid var(--ln)}
+button{font:inherit;font-weight:700;color:var(--fg);background:var(--bg);border:1px solid var(--ln);
+ border-radius:9px;padding:9px 12px;min-width:44px;min-height:44px;font-size:15px}
+button:active{background:var(--ln)}
+#now{flex:1;min-width:0;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#now i{font-style:normal;color:var(--ac);font-weight:800;margin-left:8px}
+#set{padding:8px 10px 40px}
+#set h1{font-size:26px;margin:12px 4px 2px}
+#set p{margin:0 4px 14px;color:var(--dim);font-size:14px}
+ul{list-style:none;margin:0;padding:0}
+#set li.ult{box-shadow:inset 4px 0 0 var(--ac);background:var(--bar)}
+li a{display:flex;align-items:center;gap:12px;padding:15px 8px;border-bottom:1px solid var(--ln);
+ text-decoration:none;color:var(--fg)}
+.n{color:var(--dim);font-size:14px;min-width:26px;text-align:right}
+.t{flex:1;font-weight:700;font-size:18px}
+.k{color:var(--ac);font-weight:700;font-size:15px}
+/* touch-action:none => o navegador nunca rola nem cancela o ponteiro aqui;
+   o tap sempre chega e a rolagem manual e feita no JS */
+section{padding:6px 8px 75vh;touch-action:none}
+h2{font-size:21px;margin:8px 2px 2px}
+h2 em{display:block;font-style:normal;font-size:15px;color:var(--ac);font-weight:700;margin-top:2px}
+pre{margin:14px 0 0;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+ line-height:1.42;white-space:pre;overflow-x:auto}
+pre b{color:var(--ac);font-weight:700}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:9;display:none;align-items:center;gap:7px;
+ padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:var(--bar);border-top:1px solid var(--ln)}
+#nav button{flex:1}
+#b-topo{font-size:13px;letter-spacing:.04em}
+/* play marcado de verde: contorno verde parado, verde cheio rolando */
+#b-play{color:var(--ok);border:2px solid var(--ok)}
+#b-play.on{background:var(--ok);border-color:var(--ok);color:#fff}
+#vel{min-width:56px;text-align:center;font-weight:700;font-size:14px;color:var(--dim)}
+.ic{display:inline-block;width:17px;height:17px;border-radius:50%;border:2px solid currentColor;
+ background:linear-gradient(90deg,currentColor 50%,transparent 50%);vertical-align:-3px}
+html[data-t=dark] .ic{background:linear-gradient(90deg,transparent 50%,currentColor 50%)}
+#b-set{visibility:hidden}
+#b-play{visibility:hidden;padding:9px 14px}
+#flash{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;
+ font-size:64px;line-height:1;color:var(--ac);opacity:0;pointer-events:none}
+#flash.on{animation:fl .55s ease-out}
+#flash.sm{font-size:30px;font-weight:800}
+@keyframes fl{0%{opacity:.85;transform:translate(-50%,-50%) scale(.85)}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+body.aberto #b-play{visibility:visible}
+body.aberto #b-set{visibility:visible}
+/* A-/A+ e o pedal so onde servem */
+body:not(.aberto) #b-menos,body:not(.aberto) #b-mais{display:none}
+body.aberto #b-ped{display:none}
+#b-ped{padding:9px 10px;font-size:13px;min-width:46px}
+/* transpose */
+#b-tom{padding:9px 9px;font-size:13px;min-width:48px}
+#b-tom.on{color:var(--ac);border-color:var(--ac)}
+body:not(.aberto) #b-tom{display:none}
+#tp{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:12;display:none;
+ align-items:center;gap:8px;padding:10px;border:1px solid var(--ln);border-radius:14px;background:var(--bar);
+ box-shadow:0 8px 28px rgba(0,0,0,.28)}
+#tp.on{display:flex}
+#tp button{min-width:52px;font-size:17px}
+#tp #tp-0{font-size:13px;min-width:0}
+#tp-v{min-width:84px;text-align:center;font-weight:800;font-size:20px;line-height:1.1}
+#tp-v small{display:block;font-size:12px;font-weight:700;color:var(--dim)}
+#pedal{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;gap:13px;
+ padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
+ background:var(--bg);overflow-y:auto}
+#pedal h3{margin:0;font-size:21px}
+#pedal p{margin:0;color:var(--dim);font-size:14px;line-height:1.45}
+#pedal p b{color:var(--fg)}
+.pl{display:flex;align-items:center;gap:10px;border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
+.pl .lb{flex:1;font-weight:700;font-size:16px}
+.pl .vl{font-size:13px;color:var(--ac);font-weight:700;
+ font-family:ui-monospace,Menlo,monospace;text-align:right;max-width:44%}
+.pl.ouvindo{outline:2px solid var(--ac);outline-offset:-2px}
+#psig{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--dim);
+ border:1px dashed var(--ln);border-radius:10px;padding:11px;min-height:44px}
+#pmidi{font-size:13px;color:var(--dim);line-height:1.4}
+#pbt{display:flex;gap:8px;flex-wrap:wrap}
+#pbt button{flex:1;min-width:120px;font-size:14px}
+.vs{display:inline-block;flex:none;margin:0 auto 0 9px;padding:2px 6px 1px;border:1.5px solid var(--ac);border-radius:5px;
+ color:var(--ac);font-size:11px;font-weight:800;letter-spacing:.08em;line-height:1.3}
+li a .t:has(+ .vs){flex:0 1 auto;min-width:0}
+#now .vs{margin:0 0 0 8px;vertical-align:2px;font-size:10px}
+:root{--rm:#c8341f}
+html[data-t=dark]{--rm:#ff6e5c}
+#capa{padding:12px 16px 48px}
+#capa h1{font-size:28px;margin:12px 0 2px}
+#capa>p{margin:0 0 18px;color:var(--dim);font-size:14px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;max-width:860px}
+.card{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px;
+ aspect-ratio:1/1;max-width:100%;min-height:0;padding:20px 22px;text-align:left;border:1px solid var(--ln);
+ border-radius:18px;background:var(--bar);color:var(--fg);cursor:pointer}
+.card:active{background:var(--ln)}
+.card:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.card .tag{position:absolute;top:18px;left:22px;font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--dim)}
+.card.prox{border:2px solid var(--ac)}
+.card.prox .tag{color:var(--ac)}
+.card.passou{opacity:.7}
+.card .dia{font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--dim)}
+.card .dt{font-size:clamp(56px,14vw,96px);font-weight:800;line-height:.95;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.card .loc{font-size:20px;font-weight:700;color:var(--ac);min-height:1.2em}
+.card .qt{margin-top:10px;font-size:14px;font-weight:600;color:var(--dim)}
+#b-capa{display:none}
+body.indice:not(.aberto) #b-capa{display:inline-block}
+body.indice:not(.aberto) #b-set{display:none}
+body.capa #b-ed{display:none}
+li.sec{display:flex;align-items:center;padding:16px 8px 6px;font-weight:800;font-size:13px;
+ letter-spacing:.08em;color:var(--ac);border-bottom:2px solid var(--ac)}
+li.sec .t{flex:1;font-weight:800;font-size:13px}
+li.off{display:flex;align-items:center;gap:12px;padding:15px 8px;border-bottom:1px solid var(--ln);opacity:.5}
+li.off .t{flex:1;font-weight:700;font-size:18px}
+li.off .k{font-size:12px;color:var(--dim);font-weight:600}
+.gr,.rm{display:none}
+#b-ed.on{background:var(--ac);border-color:var(--ac);color:#fff}
+body.aberto #b-ed{display:none}
+body.edit li{display:flex;align-items:center;border-bottom:1px solid var(--ln)}
+body.edit li.sec{border-bottom:2px solid var(--ac)}
+body.edit li>a{flex:1;border-bottom:none;pointer-events:none}
+body.edit .rm{display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;
+ min-width:44px;padding:0;margin-left:6px;color:var(--rm);font-size:17px;font-weight:800}
+body.edit .gr{display:block;position:relative;flex:0 0 48px;width:48px;height:48px;
+ margin-left:6px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);touch-action:none;cursor:grab}
+body.edit .gr:active{background:var(--ln);cursor:grabbing}
+.gr::before,.gr::after{content:'';position:absolute;top:50%;margin-top:-2px;width:4px;height:4px;border-radius:50%;
+ background:var(--dim);box-shadow:0 -10px 0 var(--dim),0 10px 0 var(--dim)}
+.gr::before{left:16px}
+.gr::after{left:28px}
+body.arrastando{user-select:none;-webkit-user-select:none}
+li.drag{pointer-events:none;background:var(--bar);border-radius:10px;
+ box-shadow:0 8px 22px rgba(0,0,0,.45);outline:2px solid var(--ac);outline-offset:-2px}
+body.edit #set{padding-bottom:170px}
+#edbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:none;align-items:center;gap:7px;
+ padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:var(--bar);border-top:2px solid var(--ac)}
+#edbar button{flex:1;font-size:14px}
+#undo{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 72px);z-index:12;display:none;
+ align-items:center;gap:10px;padding:8px 8px 8px 14px;background:var(--fg);color:var(--bg);border-radius:12px;
+ font-weight:700;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#undo span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#undo button{background:transparent;border:none;color:var(--ac);font-weight:800;font-size:14px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;background:var(--ac);color:#fff;
+ font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+#ov{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;gap:10px;
+ padding:calc(env(safe-area-inset-top) + 14px) 14px 14px;background:var(--bg)}
+#ov textarea{flex:1;width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--bar);color:var(--fg);
+ border:1px solid var(--ln);border-radius:9px;padding:10px}
+</style>
+</head><body>
+<div id="bar">
+ <button id="b-capa">&#8249; SHOWS</button><button id="b-set">&#8249; SET</button>
+ <div id="now">GANDAIA</div>
+ <button id="b-play">&#9654;</button>
+ <button id="b-menos">A&minus;</button><button id="b-mais">A+</button>
+ <button id="b-tom">TOM</button>
+ <button id="b-ped">P&Eacute;</button>
+ <button id="b-ed">&#9998;</button><button id="b-tema"><span class="ic"></span></button>
+</div>
+<div id="capa"><h1>GANDAIA</h1><p>escolha o show</p><div id="cards"><button class="card" data-s="casamento-2026-12-05" data-data="2026-12-05"><span class="tag"></span><span class="dia">SÁBADO</span><span class="dt">05.12</span><span class="loc">Casamento</span><span class="qt"></span></button></div></div>
+<div id="set" style="display:none"><h1>GANDAIA</h1><p id="shn"></p><ul class="show" data-show="casamento-2026-12-05" data-ordv="58080f8210" hidden><li data-id="t:Dívida"><a href="#" data-i="0"><span class="n">1</span><span class="t">Dívida</span><span class="k">C</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Gostava Tanto de Você"><a href="#" data-i="1"><span class="n">2</span><span class="t">Gostava Tanto de Você</span><span class="k">A</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Ive Brussel"><a href="#" data-i="2"><span class="n">3</span><span class="t">Ive Brussel</span><span class="k">A</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Sina"><a href="#" data-i="3"><span class="n">4</span><span class="t">Sina</span><span class="k">A</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Palco"><a href="#" data-i="4"><span class="n">5</span><span class="t">Palco</span><span class="k">E</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Balança Pema"><a href="#" data-i="5"><span class="n">6</span><span class="t">Balança Pema</span><span class="k">G</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Eu Te Devoro"><a href="#" data-i="6"><span class="n">7</span><span class="t">Eu Te Devoro</span><span class="k">D</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Final Feliz"><a href="#" data-i="7"><span class="n">8</span><span class="t">Final Feliz</span><span class="k">D</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Rosa Norte"><a href="#" data-i="8"><span class="n">9</span><span class="t">Rosa Norte</span><span class="k">Ab</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Esperando Na Janela"><a href="#" data-i="9"><span class="n">10</span><span class="t">Esperando Na Janela</span><span class="k">D</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Xote da Alegria"><a href="#" data-i="10"><span class="n">11</span><span class="t">Xote da Alegria</span><span class="k">G</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Me Abraça"><a href="#" data-i="11"><span class="n">12</span><span class="t">Me Abraça</span><span class="k">A</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Mas Que Nada"><a href="#" data-i="12"><span class="n">13</span><span class="t">Mas Que Nada</span><span class="k">Gm</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Alguém Me Avisou"><a href="#" data-i="13"><span class="n">14</span><span class="t">Alguém Me Avisou</span><span class="k">G</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Cerveja de Garrafa (Fumaça Que Eu Faço)"><a href="#" data-i="14"><span class="n">15</span><span class="t">Cerveja de Garrafa (Fumaça Que Eu Faço)</span><span class="k">E</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Pé Na Areia"><a href="#" data-i="15"><span class="n">16</span><span class="t">Pé Na Areia</span><span class="k">D</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Bom Senso"><a href="#" data-i="16"><span class="n">17</span><span class="t">Bom Senso</span><span class="k">D</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Conselho"><a href="#" data-i="17"><span class="n">18</span><span class="t">Conselho</span><span class="k">G</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Borracho Y Loco"><a href="#" data-i="18"><span class="n">19</span><span class="t">Borracho Y Loco</span><span class="k">Em</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Beleza Rara"><a href="#" data-i="19"><span class="n">20</span><span class="t">Beleza Rara</span><span class="k">C</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Bebete Vãobora"><a href="#" data-i="20"><span class="n">21</span><span class="t">Bebete Vãobora</span><span class="k">F#m</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Alô Virgínia"><a href="#" data-i="21"><span class="n">22</span><span class="t">Alô Virgínia</span><span class="k">A</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Falta Você"><a href="#" data-i="22"><span class="n">23</span><span class="t">Falta Você</span><span class="k">E</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Várias Queixas"><a href="#" data-i="23"><span class="n">24</span><span class="t">Várias Queixas</span><span class="k">G</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Coração Partido"><a href="#" data-i="24"><span class="n">25</span><span class="t">Coração Partido</span><span class="k">F#</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Pingos de Amor"><a href="#" data-i="25"><span class="n">26</span><span class="t">Pingos de Amor</span><span class="k">G</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:O Descobridor Dos Sete Mares"><a href="#" data-i="26"><span class="n">27</span><span class="t">O Descobridor Dos Sete Mares</span><span class="k">Gm</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:País Tropical"><a href="#" data-i="27"><span class="n">28</span><span class="t">País Tropical</span><span class="k">Em</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Saideira"><a href="#" data-i="28"><span class="n">29</span><span class="t">Saideira</span><span class="k">Am</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li class="sec" data-id="sec:BIS"><span class="t">BIS</span><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+<li data-id="t:Taj Mahal"><a href="#" data-i="29"><span class="n">30</span><span class="t">Taj Mahal</span><span class="k">F#m</span></a><button class="rm" aria-label="tirar do show">&#10005;</button><span class="gr" aria-label="arrastar"></span></li>
+</ul></div>
+<section id="m0" data-cols="58" hidden><h2>Dívida<em>Ultramen</em></h2><pre>   <b>Dm7</b>            <b>Gm</b>         <b>C7</b>          <b>Dm7</b>
+Um homem com palavra é um homem da verdade
+   <b>Dm7</b>         <b>Gm</b>          <b>C7</b>        <b>Dm7</b>
+É requisito básico pra personalidade
+      <b>Dm7</b>         <b>Gm</b>       <b>C7</b>          <b>Dm7</b>
+Não importa a idade a cidade ou a nação
+    <b>Dm7</b>          <b>Gm</b>    <b>C7</b>         <b>Dm7</b>
+Respeito é herança da civilização
+   <b>Dm7</b>           <b>Gm</b>         <b>C7</b>            <b>Dm7</b>
+A taxa é zero o juro é alto vamos conversar
+    <b>Dm7</b>       <b>Gm</b>        <b>C7</b>          <b>Dm7</b>       (2x)
+Ressarcimento pagamento vamos negociar
+        <b>Dm7</b>   <b>G7</b>        <b>C7</b>       <b>Dm7</b>
+Aquela dííívida, de uns anos atrás
+         <b>Dm7</b> <b>G7</b>     <b>C7</b>            <b>Dm7</b>         (2x)
+está bem viiiva, você não lembra mais...
+    <b>Dm7</b>         <b>Gm</b>         <b>C7</b>             <b>Dm7</b>
+Não é só na Santana Leopoldina ou Parthenon
+   <b>Dm7</b>                 <b>Gm</b>       <b>C7</b>           <b>Dm7</b>
+A honra é coisa muito séria em qualquer região
+<b>Dm7</b>               <b>Gm</b>        <b>C7</b>            <b>Dm7</b>
+Aquele safado me deve, deve pra você também
+<b>Dm7</b>                 <b>Gm</b>      <b>C7</b>              <b>Dm7</b>
+E ainda por cima de tudo acha que tá tudo bem
+   <b>Dm7</b>           <b>Gm</b>         <b>C7</b>            <b>Dm7</b>
+A taxa é zero o juro é alto vamos conversar
+    <b>Dm7</b>       <b>Gm</b>        <b>C7</b>          <b>Dm7</b>       (2x)
+Ressarcimento pagamento vamos negociar
+        <b>Dm7</b>   <b>G7</b>        <b>C7</b>       <b>Dm7</b>
+Aquela dííívida, de uns anos atrás
+         <b>Dm7</b> <b>G7</b>     <b>C7</b>            <b>Dm7</b>         (2x)
+está bem viiiva, você não lembra mais...
+Solo:
+   <b>Dm7</b>           <b>Gm</b>        <b>C7</b>          <b>Dm7</b>
+A sua justificativa é o ensino escolar
+    <b>Dm7</b>             <b>Gm</b>      <b>C7</b>            <b>Dm7</b>
+Não aprendeu a dividir só quer multiplicar
+  <b>Dm7</b>                <b>Gm</b>       <b>C7</b>            <b>Dm7</b>
+Amigo chega de conversa já estou passando mal
+   <b>Dm7</b>               <b>Gm</b>       <b>C7</b>            <b>Dm7</b>
+Resolveremos esse cálculo no distrito policial
+   <b>Dm7</b>           <b>Gm</b>         <b>C7</b>            <b>Dm7</b>
+A taxa é zero o juro é alto vamos conversar
+
+    <b>Dm7</b>       <b>Gm</b>        <b>C7</b>          <b>Dm7</b>       (2x)
+Ressarcimento pagamento vamos negociar
+        <b>Dm7</b>   <b>G7</b>        <b>C7</b>       <b>Dm7</b>
+Aquela dííívida, de uns anos atrás
+         <b>Dm7</b> <b>G7</b>     <b>C7</b>            <b>Dm7</b>         (3x)
+está bem viiiva, você não lembra mais...
+( <b>Dm7</b>  <b>Gm</b>  <b>C7</b>  <b>Dm7</b> )</pre></section>
+<section id="m1" data-cols="47" hidden><h2>Gostava Tanto de Você<em>Tim Maia</em></h2><pre>[Intro] <b>A7M</b>      <b>E7(4/9)</b>        <b>A7M</b>   <b>E7(4/9)</b>
+
+[Primeira Parte]
+
+<b>A7M</b>                           <b>Bm7</b>
+    Não sei por que você se foi
+                         <b>C#m7</b>
+Quantas saudades eu senti
+                      <b>Bm7</b>
+E de tristezas vou viver
+                          <b>A7M</b>
+E aquele adeus não pude dar
+
+                      <b>Bm7</b>
+Você marcou na minha vida
+                           <b>C#m7</b>
+Viveu, morreu na minha história
+                       <b>Bm7</b>
+Chego a ter medo do futuro
+
+E da solidão
+              <b>A7M</b>       <b>E7(4/9)</b>
+Que em minha porta bate
+
+[Refrão]
+
+  <b>A7M</b>
+E eu
+<b>E7(4/9)</b>                     <b>A7M</b>
+        Gostava tanto de você
+<b>E7(4/9)</b>                     <b>C#m7</b>            <b>Bm7</b>
+        Gostava tanto de você
+
+[Segunda Parte]
+
+<b>A7M</b>                         <b>Bm7</b>
+      Eu corro, fujo desta sombra
+
+                         <b>C#m7</b>
+Em sonho, vejo este passado
+                     <b>Bm7</b>
+E na parede do meu quarto
+                     <b>C#m7</b>
+Ainda está o seu retrato
+
+                           <b>Bm7</b>
+Não quero ver pra não lembrar
+                     <b>A7M</b>
+Pensei até em me mudar
+                         <b>E7(4/9)</b>
+Lugar qualquer que não exista
+                   <b>A7M</b> <b>E7(4/9)</b>
+O pensamento em você
+
+[Refrão]
+
+  <b>A7M</b>
+E eu
+<b>E7(4/9)</b>                     <b>A7M</b>
+        Gostava tanto de você
+<b>E7(4/9)</b>                     <b>C#m7</b>    <b>Bm7</b>
+        Gostava tanto de você
+
+[Primeira Parte]
+
+<b>C#m7</b>                          <b>Bm7</b>
+     Não sei por que você se foi
+                         <b>A7M</b>
+Quantas saudades eu senti
+                      <b>Bm7</b>
+E de tristezas vou viver
+                    <b>C#m7</b>
+E aquele adeus não pude dar
+
+                      <b>Bm7</b>
+Você marcou em minha vida
+                           <b>A7M</b>
+Viveu, morreu na minha história
+                       <b>Bm7</b>
+Chego a ter medo do futuro
+
+E da solidão
+              <b>C#m7</b>      <b>E7(4/9)</b>
+Que em minha porta bate
+
+[Refrão]
+
+  <b>C#m7</b>
+E eu
+<b>Bm7</b>                      <b>A7M</b> <b>E7(4/9)</b>
+     Gostava tanto de você
+                     <b>A7M</b> <b>E7(4/9)</b>
+Gostava tanto de você
+
+[Segunda Parte]
+
+<b>A7M</b>                        <b>E7(4/9)</b>
+    Eu corro, fujo desta sombra
+                         <b>A7M</b>
+Em sonho, vejo este passado
+                    <b>E7(4/9)</b>
+E na parede do meu quarto
+              <b>A7M</b>
+Ainda está o seu retrato
+
+                           <b>E7(4/9)</b>
+Não quero ver pra não lembrar
+                     <b>A7M</b>
+Pensei até em me mudar
+                         <b>E7(4/9)</b>
+Lugar qualquer que não exista
+                   <b>A7M</b> <b>E7(4/9)</b>
+O pensamento em você
+
+[Refrão]
+
+  <b>A7M</b>
+E eu
+<b>E7(4/9)</b>                     <b>A7M</b>
+        Gostava tanto de você
+<b>E7(4/9)</b>                     <b>C#m7</b>       <b>Bm7</b>
+        Gostava tanto de você
+
+[Final] <b>E7(4/9)</b>    <b>A7M</b>   <b>E7(4/9)</b>   <b>A7M</b></pre></section>
+<section id="m2" data-cols="63" hidden><h2>Ive Brussel<em>Jorge Ben Jor</em></h2><pre>(intro 3x) D7M C7M A#7M A7M
+
+(pode fazer os acordes do verso nas casas 5,3,1,2
+respectivamente e os do refrão nas casas 7 e 9)
+
+<b>D7M</b>             <b>C7M</b> <b>A#7M</b> <b>A7M</b>    <b>D7M</b> <b>C7M</b> <b>A#7M</b> <b>A7M</b>
+Você com essa mania sensual ....de sentir e me olhar
+<b>D7M</b>              <b>C7M</b>    <b>A#7M</b> <b>A7M</b>        <b>D7M</b>     <b>C7M</b>    <b>A#7M</b> <b>A7M</b>
+Você com esse seu jeito contagiante.... fiel e sutil de lutar
+
+         <b>Bm7</b>             <b>E7(9)</b>          <b>C#m7</b> <b>F#7(9)</b>
+Não sei não, assim você acaba me conquistando
+       <b>Bm7</b>             <b>E7(9)</b>      <b>C#m7</b>    <b>F#7(9)</b>
+Não sei não, assim eu acabo me entregando   (2x)
+
+<b>D7M</b>         <b>C7M</b>      <b>A#7M</b>     <b>A7M</b>
+Pois está fazendo uma ano e meio amor
+<b>D7M</b>     <b>C7M</b> <b>A#7M</b> <b>A7M</b>
+Que eu estive por aqui
+<b>D7M</b>              <b>C7M</b>      <b>A#7M</b>    <b>A7M</b>
+Desconfiado, sem jeito e quase calado
+<b>D7M</b>                <b>C7M</b>       <b>A#7M</b>      <b>A7M</b>
+Quando fui bem recebido e desejado por você
+<b>D7M</b>              <b>C7M</b>    <b>A#7M</b>    <b>A7M</b>
+Nunca como eu poderia esquecer amor
+
+    <b>Bm7</b>         <b>E7(9)</b>          <b>C#m7</b>                  <b>F#7(9)</b>
+Ai, ai se naquele dia você foi tudo, foi demais pra mim
+    <b>Bm7</b>         <b>E7(9)</b>         <b>C#m7</b>                 <b>F#7(9)</b>
+Ai, ai se naquele dia você foi tudo, fez de mim um anjo    (4x)
+
+         <b>Bm7</b>             <b>E7(9)</b>          <b>C#m7</b> <b>F#7(9)</b>
+Não sei não, assim você acaba me conquistando
+       <b>Bm7</b>             <b>E7(9)</b>      <b>C#m7</b>    <b>F#7(9)</b>
+Não sei não, assim eu acabo me entregando   (2x)
+
+     <b>Bm7</b>      <b>E7(9)</b>   <b>C#m7</b>     <b>F#7(9)</b>   <b>Bm7</b>   <b>E7(9)</b> <b>C#m7</b> <b>F#7(9)</b>
+Ive, Ive      Ive Brussel, Brussel, Brussel, Brussel    (3x)</pre></section>
+<section id="m3" data-cols="77" hidden><h2>Sina<em>Djavan</em></h2><pre>[Intro] <b>A</b>      <b>D/A</b>      <b>A</b>   <b>D/A</b>
+        <b>A</b>      <b>D/A</b>      <b>A</b>   <b>D/A</b>
+        <b>A</b>      <b>D/A</b>      <b>A</b>   <b>D/A</b>
+        <b>A</b>      <b>D/A</b>      <b>A</b>   <b>D/A</b>
+
+[Primeira Parte]
+
+<b>A</b>                <b>D/A</b>
+  Pai e mãe,       ouro de mina
+<b>A</b>           <b>G#m7(11)</b>             <b>C#7(9-)</b>
+  Coração,            desejo e sina
+<b>F#m7</b>              <b>C#m7</b>                <b>D7M</b>
+      Tudo mais,        pura rotina, jazz
+      <b>D#°</b>                        <b>A</b>
+Tocarei seu nome prá poder falar de amor
+<b>D/A</b>                    <b>A</b>
+     Minha princesa,     art-nouveau
+<b>G#m7(11)</b>         <b>C#7(9-)</b> <b>F#m7</b>
+          Da natureza,          tudo o mais
+<b>C#m7</b>                 <b>D7M</b> <b>D#°</b>
+      Pura beleza, jazz
+
+[Segunda Parte]
+
+         <b>E4(7/9)</b>
+A luz de um grande prazer
+  <b>D4(7/9)</b> <b>D7(9)</b> <b>C#7(9+)</b> <b>C#7(9-/13-)</b> <b>F#m7</b>
+É irre____medi____ável    neon
+           <b>E4(7/9)</b>             <b>D4(7/9)</b>  <b>E4(7/9)</b>
+Quando o grito do prazer açoitar o ar, reveillon
+
+[Refrão]
+
+<b>A</b>               <b>D/A</b>
+  O luar, estrela do mar
+           <b>A</b>                 <b>G#m7(11)</b>
+O sol e o dom, quiçá, um dia          a fúria
+ <b>C#7(9-)</b> <b>F#m7</b>
+Desse    front virá lapidar
+<b>C#m7</b>                        <b>D7M</b>
+      O sonho até gerar o som
+                 <b>E4(7/9)</b>           <b>A</b>
+Como querer Caetanear o que há de bom
+
+               <b>D/A</b>
+O luar, estrela do mar
+            <b>A</b>                  <b>G#m7(11)</b>
+O sol e o dom, quiçá, um dia            a fúria
+ <b>C#7(9-)</b> <b>F#m7</b>
+Desse    front virá lapidar
+<b>C#m7</b>                        <b>D7M</b>
+      O sonho até gerar o som
+                 <b>E4(7/9)</b>
+Como querer Caetanear o que há de bom
+
+[Interlúdio] <b>A</b>     <b>D/A</b>   <b>A</b>   <b>D/A</b>
+             <b>A</b>     <b>D/A</b>   <b>A</b>   <b>D/A</b>
+             <b>A</b>     <b>D/A</b>   <b>A</b>   <b>D/A</b>
+             <b>A</b>     <b>D/A</b>   <b>A</b>   <b>D/A</b>
+             <b>A</b>     <b>D/A</b>   <b>A</b>   <b>D/A</b>
+             <b>A</b>     <b>D/A</b>   <b>A</b>   <b>D/A</b>
+             <b>A</b>     <b>D/A</b>
+
+[Primeira Parte]
+
+<b>A</b>            <b>D/A</b>
+  Pai e mãe,       ouro de mina
+<b>A</b>           <b>G#m7(11)</b>             <b>C#7(9-)</b>
+  Coração,            desejo e sina
+<b>F#m7</b>              <b>C#m7</b>                <b>D7M</b>
+      Tudo mais,        pura rotina, jazz
+      <b>D#°</b>                        <b>A</b>
+Tocarei seu nome prá poder falar de amor
+<b>D/A</b>                    <b>A</b>
+     Minha princesa,     art-nouveau
+<b>G#m7(11)</b>         <b>C#7(9-)</b> <b>F#m7</b>
+          Da natureza,          tudo o mais
+<b>C#m7</b>                 <b>D7M</b> <b>D#°</b>
+      Pura beleza, jazz
+
+[Segunda Parte]
+
+         <b>E4(7/9)</b>
+A luz de um grande prazer
+  <b>D4(7/9)</b> <b>D7(9)</b> <b>C#7(9+)</b> <b>C#7(9-/13-)</b> <b>F#m7</b>
+É irre____medi____ável   neon
+           <b>E4(7/9)</b>            <b>D4(7/9)</b>   <b>E4(7/9)</b>
+Quando o grito do prazer açoitar o ar, reveillon
+
+[Refrão]
+
+<b>A</b>                <b>D/A</b>
+  O luar, estrela do mar
+            <b>A</b>                  <b>G#m7(11)</b>
+O sol e o dom, quiçá, um dia            a fúria
+ <b>C#7(9-)</b> <b>F#m7</b>
+Desse    front virá lapidar
+<b>C#m7</b>                        <b>D7M</b>
+      O sonho até gerar o som
+                 <b>E4(7/9)</b>             <b>A</b>
+Como querer Caetanear o que há de bom
+
+               <b>D/A</b>
+O luar, estrela do mar
+            <b>A</b>                  <b>G#m7(11)</b>
+O sol e o dom, quiçá, um dia            a fúria
+ <b>C#7(9-)</b> <b>F#m7</b>
+Desse    front virá lapidar
+<b>C#m7</b>                        <b>D7M</b>
+      O sonho até gerar o som
+                 <b>E4(7/9)</b>
+Como querer Caetanear o que há de bom
+
+[Final] <b>A</b>   <b>D/A</b>   <b>A</b>   <b>D/A</b>
+        <b>A</b>   <b>D/A</b>   <b>A</b>   <b>D/A</b>
+        <b>A</b>   <b>D/A</b>   <b>A</b>   <b>D/A</b>
+        <b>A</b>   <b>D/A</b>   <b>A</b>   <b>D/A</b>
+
+     <b>A</b>        <b>C#7(9+)</b>       <b>C#7(9-)</b>   <b>C#7(9-/13-)</b>    <b>C#m7</b>     <b>D#°</b>      <b>D#º</b>
+
+    <b>D/A</b>       <b>D4(7/9)</b>       <b>D7(9)</b>        <b>D7M</b>        <b>E4(7/9)</b>   <b>F#m7</b>   <b>G#m7(11)</b></pre></section>
+<section id="m4" data-cols="43" hidden><h2>Palco<em>Gilberto Gil</em></h2><pre>[Intro] <b>E7M(9)</b> <b>E7(4/9)</b> <b>E7(9)</b>
+        <b>A7M</b> <b>D7(9)</b> <b>D7(9)/C</b> <b>E/B</b>         <b>E7(9)</b>
+        <b>A7M</b> <b>Am7</b>
+
+           <b>E7M(9)</b> <b>E7(4/9)</b>     <b>E7(9)</b>
+           <b>A7M</b> <b>D7(9)</b>
+           <b>E7M(9)</b> <b>E7(4/9)</b>     <b>E7(9)</b>
+           <b>A7M</b> <b>D7(9)</b>
+
+ <b>E7M(9)</b>            <b>E7(4/9)</b> <b>E7(9)</b>
+Papapa, papaia, papa      paia
+       <b>A7M</b>
+Papa, pa-pa-pa
+       <b>D7(9)</b>
+Papa, pa-pa-pa
+
+ <b>E7M(9)</b>            <b>E7(4/9)</b> <b>E7(9)</b>
+Papapa, papaia, papa      paia
+       <b>A7M</b>
+Papa, pa-pa-pa
+       <b>D7(9)</b>
+Papa, pa-pa-pa
+
+[Primeira Parte]
+
+ <b>E7M(9)</b>         <b>F#m7</b>
+Subo nesse palco
+      <b>G#m7</b>            <b>A7M</b>
+Minha alma cheira a talco
+ <b>B7(4/9)</b>           <b>C#m7</b>
+Como bumbum de bebê
+ <b>G#7(13-)</b> <b>A7M</b>
+De      bebê
+ <b>E7M(9)</b>       <b>F#m7</b>
+Minha aura clara
+         <b>G#m7</b>      <b>A7M</b>       <b>B7(4/9)</b>
+Só quem é clarividente pode ver
+
+ <b>C#m7</b> <b>B7(4/9)</b>
+Pode ver
+
+  <b>E7M(9)</b>         <b>F#m7</b>
+Trago a minha banda
+          <b>G#m7</b>           <b>A7M</b>
+Só quem sabe onde é Luanda
+ <b>B7(4/9)</b>            <b>C#m7</b>
+Saberá lhe dar valor
+ <b>G#7(13-)</b> <b>A7M</b>
+Dar     valor
+ <b>E7M(9)</b>        <b>F#m7</b>
+Vale quanto pesa
+            <b>G#m7</b>           <b>A7M</b>
+Pra quem preza o louco bumbum
+       <b>B7(4/9)</b>
+Do tambor
+ <b>C#m7</b> <b>B7(4/9)</b>
+Do tambor
+
+[Refrão]
+
+ <b>C#m7</b>         <b>G#7(13-)</b>
+Fogo eterno pra afugentar
+<b>A7M</b>           <b>B7(4/9)</b>
+O inferno pra outro lugar
+ <b>C#m7</b>         <b>G#7(13-)</b>
+Fogo eterno pra consumir
+<b>A7M</b>         <b>B7(4/9)</b>
+O inferno, fora daqui
+
+<b>C#m7</b>       <b>G#7(13-)</b>   <b>A7M</b>
+     Lalaia, laia, laia
+         <b>B7(4/9)</b>
+Laia, laia
+
+Fora daqui
+<b>C#m7</b>       <b>G#7(13-)</b>   <b>A7M</b>
+     Lalaia, laia, laia
+         <b>B7(4/9)</b>
+Laia, laia
+
+Fora daqui
+<b>C#m7</b>       <b>G#7(13-)</b>   <b>A7M</b>
+     Lalaia, laia, laia
+         <b>B7(4/9)</b>
+Laia, laia
+
+Fora daqui
+
+<b>C#m7</b>       <b>G#7(13-)</b>   <b>A7M</b>
+     Lalaia, laia, laia
+         <b>B7(4/9)</b>
+Laia, laia
+
+[Segunda Parte]
+
+ <b>E7M(9)</b>       <b>F#m7</b>
+Venho para a festa
+         <b>G#m7</b>          <b>A7M</b>
+Sei que muitos têm na testa
+        <b>B7(4/9)</b>       <b>C#m7</b>
+O Deus-Sol como um sinal
+<b>G#7(13-)</b> <b>A7M</b>
+Um     sinal
+
+                  <b>E7M(9)</b>       <b>F#m7</b>
+Eu, como devoto
+          <b>G#m7</b>         <b>A7M</b>
+Trago um cesto de alegrias
+        <b>B7(4/9)</b> <b>C#m7</b>     <b>B7(4/9)</b>
+De quintal,     de quintal
+
+ <b>E7M(9)</b>        <b>F#m7</b>
+Há também um cântaro
+       <b>G#m7</b>           <b>A7M</b>
+Quem manda é deusa-música
+    <b>B7(4/9)</b>     <b>C#m7</b>
+Pedindo pra deixar
+  <b>G#7(13-)</b>     <b>A7M</b>
+Pra        deixar
+ <b>E7M(9)</b>      <b>F#m7</b>
+Derramar o bálsamo
+ <b>G#m7</b>             <b>A7M</b>       <b>B7(4/9)</b>
+Fazer o canto, cantar o cantar
+<b>C#m7</b>         <b>B7(4/9)</b>
+      Lá-lá-iá
+
+[Refrão]
+
+ <b>C#m7</b>         <b>G#7(13-)</b>
+Fogo eterno pra afugentar
+<b>A7M</b>           <b>B7(4/9)</b>
+O inferno pra outro lugar
+
+ <b>C#m7</b>         <b>G#7(13-)</b>
+Fogo eterno pra consumir
+<b>A7M</b>         <b>B7(4/9)</b>
+O inferno, fora daqui
+
+<b>C#m7</b>       <b>G#7(13-)</b>   <b>A7M</b>
+     Lalaia, laia, laia
+         <b>B7(4/9)</b>
+Laia, laia
+
+Fora daqui
+<b>C#m7</b>       <b>G#7(13-)</b>   <b>A7M</b>
+     Lalaia, laia, laia
+         <b>B7(4/9)</b>
+Laia, laia
+
+Fora daqui
+<b>C#m7</b>       <b>G#7(13-)</b>   <b>A7M</b>
+     Lalaia, laia, laia
+         <b>B7(4/9)</b>
+Laia, laia
+
+Fora daqui
+
+<b>C#m7</b>       <b>G#7(13-)</b>   <b>A7M</b>
+     Lalaia, laia, laia
+         <b>B7(4/9)</b>
+Laia, laia
+
+[Terceira Parte]
+
+( <b>E7M(9)</b> <b>E7(4/9)</b>   <b>E7(9)</b> )
+( <b>A7M</b> <b>D7(9)</b> )
+( <b>E7M(9)</b> <b>E7(4/9)</b>   <b>E7(9)</b> )
+( <b>A7M</b> <b>Am7</b> )
+
+Parte 6 de 12
+
+ <b>E7M(9)</b>            <b>E7(4/9)</b> <b>E7(9)</b>
+Papapa, papaia, papa      paia
+       <b>A7M</b>
+Papa, pa-pa-pa
+       <b>D7(9)</b>
+Papa, pa-pa-pa
+
+ <b>E7M(9)</b>            <b>E7(4/9)</b> <b>E7(9)</b>
+Papapa, papaia, papa      paia
+
+       <b>A7M</b>
+Papa, pa-pa-pa
+       <b>D7(9)</b>
+Papa, pa-pa-pa
+
+<b>E7M(9)</b>
+       Subo nesse palco
+      <b>E7(4/9)</b>       <b>E7(9)</b>
+Minha alma cheira talco
+      <b>A7M</b>
+Como bumbum de bebê
+    <b>D7(9)</b>
+Bumbum de bebê
+
+  <b>E7M(9)</b>
+Trago a minha banda
+          <b>E7(4/9)</b>    <b>E7(9)</b>
+Só quem sabe onde é Luanda
+     <b>A7M</b>
+Saberá me dar valor
+ <b>D7(9)</b>
+Dar valor
+
+ <b>E7M(9)</b>            <b>E7(4/9)</b> <b>E7(9)</b>
+Papapa, papaia, papa      paia
+       <b>A7M</b>
+Papa, pa-pa-pa
+       <b>D7(9)</b>
+Papa, pa-pa-pa
+
+ <b>E7M(9)</b>            <b>E7(4/9)</b> <b>E7(9)</b>
+Papapa, papaia, papa      paia
+       <b>A7M</b>
+Papa, pa-pa-pa
+       <b>D7(9)</b>
+Papa, pa-pa-pa</pre></section>
+<section id="m5" data-cols="43" hidden><h2>Balança Pema<em>Jorge Ben Jor</em></h2><pre>[Intro] <b>Am7</b>       <b>D7(9)</b>       <b>G7M</b>   <b>G#m6</b>
+
+<b>Am7</b> <b>D7(9)</b> <b>G7M</b> <b>G#m6</b>
+Balança Pema
+<b>Am7</b>     <b>D7(9)</b>  <b>G7M</b> <b>G#m6</b>
+Balança sem parar
+<b>Am7</b> <b>D7(9)</b>       <b>G7M</b>      <b>G#m6</b>
+Arrasta as sandálias
+<b>Am7</b>      <b>D7(9)</b>    <b>G7M</b>    <b>G#m6</b> <b>Am7</b> <b>D7(9)</b>
+Arrasta até gastar
+      <b>Bm7</b>                <b>Am7</b>
+Pois quando você sambalança
+       <b>Bm7</b>                <b>Am7</b>
+Sambalança meu coração também
+<b>Bm7</b>                  <b>Am7</b>
+Ele sambalança certinho
+    <b>Bm7</b>         <b>Bbm7</b>      <b>Am7</b> <b>D7(9)</b>
+Juntinho com o seu vai e vem
+
+         <b>G7M</b>    <b>G#m6</b>
+Balança Pema
+<b>Am7</b>    <b>D7(9)</b>      <b>G7M</b>   <b>G#m6</b>
+Balança sem parar
+<b>Am7</b>    <b>D7(9)</b>      <b>G7M</b>   <b>G#m6</b>
+Arrasta as sandálias
+<b>Am7</b>    <b>D7(9)</b>      <b>G7M</b> <b>G#m6</b> <b>Am7</b> <b>D7(9)</b>
+Arrasta até gastar
+<b>Bm7</b>        <b>Am7</b>
+Se você jurar
+     <b>Bm7</b>
+Me ensinar
+                <b>Am7</b>
+A sambalançar assim
+         <b>Bm7</b>                  <b>Am7</b>
+Eu lhe darei uma sandália de prata
+      <b>Bm7</b>         <b>Bbm7</b>     <b>Am7</b> <b>D7(9)</b>
+Pra você sambalançar só pra mim
+
+         <b>G7M</b>    <b>G#m6</b>
+Balança Pema
+<b>Am7</b>    <b>D7(9)</b>      <b>G7M</b>   <b>G#m6</b>
+Balança sem parar
+<b>Am7</b>    <b>D7(9)</b>      <b>G7M</b>   <b>G#m6</b>
+Arrasta as sandálias
+<b>Am7</b>    <b>D7(9)</b>      <b>G7M</b>   <b>G#m6</b>
+Arrasta até gastar
+
+        <b>Bm7</b>         <b>Bbm</b>         <b>Am7</b>   <b>D7(9)</b>
+Din din don don don din din din don</pre></section>
+<section id="m6" data-cols="45" hidden><h2>Eu Te Devoro<em>Djavan</em></h2><pre>[Intro] <b>D7M</b>      <b>Bm7(9)</b>     <b>G9</b>   <b>Em</b>   <b>A7(4/9)</b>
+        <b>D7M</b>      <b>Bm7(9)</b>     <b>G9</b>   <b>Em</b>   <b>A7(4/9)</b>
+
+[Primeira Parte]
+
+ <b>D7M</b>
+Teus sinais
+                   <b>Bm7(9)</b>
+Me confundem da cabeça aos pés
+
+Mas por dentro
+           <b>G9</b> <b>Em</b>          <b>A7(4/9)</b>
+Eu te devoro
+
+ <b>D7M</b>
+Teu olhar
+                  <b>Bm7(9)</b>
+Não me diz exato quem tu és
+                     <b>G9</b>
+Mesmo assim eu te devoro
+ <b>Em</b>       <b>A7(4/9)</b>
+Te devoraria
+
+    <b>D7M</b>
+A qualquer preço
+                   <b>Bm7(9)</b>
+Porque te ignoro, te conheço
+
+Quando chove
+           <b>G9</b>      <b>Em</b>         <b>A7(4/9)</b>
+Ou quando faz frio
+
+ <b>D7M</b>
+Noutro plano
+              <b>Bm7(9)</b>
+Te devoraria tal Caetano
+              <b>G9</b>
+A Leonardo DiCaprio
+
+<b>C7(9)</b>
+É um milagre
+
+[Refrão]
+
+ <b>Bm</b>              <b>B9/A</b>            <b>G7M</b>
+Tudo que Deus criou pensando em você
+        <b>Bm</b>         <b>B9/A</b>        <b>G7M</b>
+Fez a Via-Láctea, fez os dinossauros
+         <b>Bm</b>           <b>B9/A</b>       <b>G7M</b>
+Sem pensar em nada, fez a minha vida
+    <b>F#m7</b> <b>G7M</b>
+E te deu
+
+         <b>Bm</b>          <b>B9/A</b>      <b>G7M</b>
+Sem contar os dias que me faz morrer
+       <b>Bm</b>           <b>B9/A</b>     <b>G7M</b>
+Sem saber de ti, jogado à solidão
+         <b>Bm</b>
+Mas se quer saber
+       <b>B9/A</b>        <b>G7M</b>
+Se eu quero outra vida
+ <b>F#m7</b>     <b>G7M</b>
+Não, não
+
+( <b>D7M</b>   <b>Bm7(9)</b>   <b>G9</b>   <b>Em</b>   <b>A7(4/9)</b> )
+( <b>D7M</b>   <b>Bm7(9)</b>   <b>G9</b>   <b>Em</b>   <b>A7(4/9)</b> )
+
+[Primeira Parte]
+
+ <b>D7M</b>
+Teus sinais
+                   <b>Bm7(9)</b>
+Me confundem da cabeça aos pés
+
+Mas por dentro
+           <b>G9</b> <b>Em</b>      <b>A7(4/9)</b>
+Eu te devoro
+
+ <b>D7M</b>
+Teu olhar
+                  <b>Bm7(9)</b>
+Não me diz exato quem tu és
+                     <b>G9</b>
+Mesmo assim eu te devoro
+ <b>Em</b>       <b>A7(4/9)</b>
+Te devoraria
+
+    <b>D7M</b>
+A qualquer preço
+                     <b>Bm7(9)</b>
+Porque te ignoro ou te conheço
+
+Quando chove
+           <b>G9</b>      <b>Em</b>   <b>A7(4/9)</b>
+Ou quando faz frio
+
+ <b>D7M</b>
+Noutro plano
+              <b>Bm7(9)</b>
+Te devoraria tal Caetano
+              <b>G9</b>
+A Leonardo DiCaprio
+<b>C7(9)</b>
+É um milagre
+
+[Refrão]
+
+ <b>Bm</b>              <b>B9/A</b>            <b>G7M</b>
+Tudo que Deus criou pensando em você
+        <b>Bm</b>         <b>B9/A</b>        <b>G7M</b>
+Fez a Via-Láctea, fez os dinossauros
+         <b>Bm</b>           <b>B9/A</b>       <b>G7M</b>
+Sem pensar em nada, fez a minha vida
+    <b>F#m7</b> <b>G7M</b>
+E te deu
+
+         <b>Bm</b>          <b>B9/A</b>      <b>G7M</b>
+Sem contar os dias que me faz morrer
+       <b>Bm</b>           <b>B9/A</b>     <b>G7M</b>
+Sem saber de ti, jogado à solidão
+         <b>Bm</b>
+Mas se quer saber
+       <b>B9/A</b>        <b>G7M</b>
+Se eu quero outra vida
+ <b>F#m7</b>     <b>G7M</b>
+Não, não
+
+[Final]
+
+<b>D7M</b>
+    Eu quero mesmo é viver
+  <b>Bm7(9)</b>
+Pra esperar, esperar
+
+     <b>G9</b>      <b>Em</b>    <b>A7(4/9)</b>
+Devorar você
+
+<b>D7M</b>
+    Eu quero mesmo é viver
+  <b>Bm7(9)</b>
+Pra esperar, esperar
+     <b>G9</b>      <b>Em</b> <b>A7(4/9)</b>
+Devorar você</pre></section>
+<section id="m7" data-cols="54" hidden><h2>Final Feliz<em>Jorge Vercillo</em></h2><pre>[Intro] <b>D7M(9)</b>         <b>Bm7(11)</b>         <b>G7M</b>      <b>Gm6</b>
+        <b>D7M(9)</b>         <b>Bm7(11)</b>         <b>G7M</b>      <b>Gm6</b>
+
+[Primeira Parte]
+
+<b>D7M</b>                             <b>A/C#</b>
+      Chega de fingir
+<b>Bm7</b>                       <b>Bm7/A</b>
+Eu não tenho nada a esconder
+  <b>G7M</b>               <b>Gm6</b>
+Agora é pra valer, haja o que houver
+    <b>D7M</b>          <b>A/C#</b>
+Eu não tô nem aí
+    <b>Bm7</b>                      <b>Bm7/A</b>
+Eu não tô nem aqui pro que dizem
+     <b>G7M</b>              <b>Gm6</b>
+Eu quero é ser feliz e viver pra ti
+
+[Segunda Parte]
+
+ <b>D7M</b>                  <b>A/C#</b> <b>Bm7</b>                   <b>Bm7/A</b>
+Pode me abraçar sem me____do
+ <b>G7M</b>               <b>Bm/F#</b>
+Pode encostar tua mão
+    <b>F</b> <b>B7(9-)</b> <b>B7</b>
+Na minha
+
+[Refrão]
+
+    <b>Em7(9)</b>
+Meu amor
+         <b>A7(13)</b> <b>G/A</b>
+Deixa o tem__po se
+      <b>F#m7(11)</b> <b>B7(9+)</b>                  <b>B7(9-)</b>     <b>B7</b>
+Arrastar sem   fim
+      <b>Em7(9)</b>
+Meu amor
+
+         <b>A7(13)</b> <b>G/A</b>
+Não há mal nenhum
+    <b>F#m7(11)</b> <b>B7(9+)</b>      <b>B7(9-)</b>     <b>B7</b>
+Gostar     assim
+          <b>Em7(9)</b>
+Oh, meu bem
+      <b>A7(13)</b> <b>G/A</b>
+Acredite     no
+   <b>F#m7(11)</b> <b>B7(9+)</b>       <b>B7(9-)</b>     <b>B7</b>
+Final      feliz
+       <b>Em7(9)</b>    <b>Gm6</b>
+Meu amor, meu amor
+
+[Primeira Parte]
+
+<b>D7M</b>                     <b>A/C#</b>
+      Chega de fingir
+<b>Bm7</b>                       <b>Bm7/A</b>
+Eu não tenho nada a esconder
+  <b>G7M</b>               <b>Gm6</b>
+Agora é pra valer, haja o que houver
+    <b>D7M</b>          <b>A/C#</b>
+Eu não tô nem aí
+    <b>Bm7</b>                      <b>Bm7/A</b>
+Eu não tô nem aqui pro que dizem
+     <b>G7M</b>              <b>Gm6</b>
+Eu quero é ser feliz e viver pra ti
+
+[Segunda Parte]
+
+ <b>D7M</b>                  <b>A/C#</b> <b>Bm7</b>           <b>Bm7/A</b>
+Pode me abraçar sem me____do
+ <b>G7M</b>               <b>Bm/F#</b>
+Pode encostar tua mão
+    <b>F</b> <b>B7(9-)</b> <b>B7</b>
+Na minha
+
+[Refrão]
+
+    <b>Em7(9)</b>
+Meu amor
+         <b>A7(13)</b> <b>G/A</b>
+Deixa o tem__po se
+      <b>F#m7(11)</b> <b>B7(9+)</b>          <b>B7(9-)</b>    <b>B7</b>
+Arrastar sem   fim
+      <b>Em7(9)</b>
+Meu amor
+
+         <b>A7(13)</b> <b>G/A</b>
+Não há mal nenhum
+    <b>F#m7(11)</b> <b>B7(9+)</b> <b>B7(9-)</b> <b>B7</b>
+Gostar      assim
+          <b>Em7(9)</b>
+Oh, meu bem
+      <b>A7(13)</b> <b>G/A</b>
+Acredite    no
+   <b>F#m7(11)</b> <b>B7(9+)</b> <b>B7(9-)</b> <b>B7</b>
+Final      feliz
+       <b>Em7(9)</b>     <b>Gm6</b>
+Meu amor, meu amor
+
+[Segunda Parte]
+
+ <b>D7M</b>                  <b>A/C#</b> <b>Bm7</b>     <b>Bm7/A</b>
+Pode me abraçar sem me____do
+ <b>G7M</b>               <b>Bm/F#</b>
+Pode encostar tua mão
+    <b>F</b> <b>B7(9-)</b> <b>B7</b>
+Na minha
+
+[Refrão]
+
+    <b>Em7(9)</b>
+Meu amor
+          <b>A7(13)</b> <b>G/A</b>
+Deixa o tem__po se
+       <b>F#m7(11)</b> <b>B7(9+)</b> <b>B7(9-)</b> <b>B7</b>
+Arrastar sem    fim
+       <b>Em7(9)</b>
+Meu amor
+         <b>A7(13)</b> <b>G/A</b>
+Não há mal nenhum
+    <b>F#m7(11)</b> <b>B7(9+)</b> <b>B7(9-)</b> <b>B7</b>
+Gostar      assim
+          <b>Em7(9)</b>
+Oh, meu bem
+      <b>A7(13)</b> <b>G/A</b>
+Acredite    no
+   <b>F#m7(11)</b> <b>B7(9+)</b> <b>B7(9-)</b> <b>B7</b>
+Final      feliz
+       <b>Em7(9)</b>     <b>Gm6</b>
+Meu amor, meu amor
+
+[Final] <b>D7M(9)</b>    <b>Bm7(11)</b>   <b>G7M</b>   <b>Gm6</b></pre></section>
+<section id="m8" data-cols="72" hidden><h2>Rosa Norte<em>Armandinho</em></h2><pre>Quero teu amor, ao amanhecer e acordar beijando você
+
+E ao entrar no mar, vou pedir ao céu, que Iemanjá proteja meu bem
+
+<b>Fm7</b>            <b>Bbm7</b>
+Alallom, Alalalom
+    <b>Cm7</b>     <b>Fm7</b>
+Alalalalomm
+
+ <b>Fm7</b>                        <b>Bbm7</b>     <b>Cm7</b>
+Vou fugir pro Rosa Norte vou te levar comigo
+ <b>Fm7</b>                   <b>Bbm7</b>            <b>Cm7</b>
+Foi o brilho dos teus olhos q mexeu comigo
+<b>Fm7</b>                  <b>Bbm7</b>                  <b>Cm7</b>
+Abre a porta do teu corpo que eu quero estar contigo
+ <b>Fm7</b>              <b>Bbm7</b>           <b>Cm7</b>           <b>Fm7(9)</b>
+No barraco na tua onda no meio do teu livro
+
+<b>Fm7</b>                <b>Bbm7</b>
+Alalalom, Alalalom
+      <b>Cm7</b>    <b>Fm7</b>
+Alalalalom
+
+ <b>Fm7</b>                  <b>Bbm7</b>        <b>Cm7</b>
+Lá no céu daquele morro fiz meu barraquinho
+<b>Fm7</b>                          <b>Bbm7</b>              <b>Cm7</b>
+Onde eu fico em frente ao fogo bebendo aquele vinho
+ <b>Fm7</b>               <b>Bbm7</b>          <b>Cm7</b>
+Vendo a lua lá no morro eu vou dormir cedinho
+  <b>Fm7</b>                <b>Bbm7</b>    <b>Cm7</b>         <b>Fm7(9)</b> <b>Bbm7</b>    <b>Cm7</b>
+Pra acordar no Rosa Norte e surfar sozinho
+
+       <b>Db7+</b>    <b>Cm7</b>     <b>Db7+</b>   <b>Cm7</b> <b>Db7+</b>       <b>Cm7</b>    <b>Fm7(9)</b>
+Quero teu amor ao amanhecer e acordar beijando você
+                <b>Db7+</b>    <b>Cm7</b> <b>Db7+</b>      <b>Cm7</b>     <b>Db7+</b>       <b>Cm7</b>
+E ao entrar no mar vou pedir ao céu que Iemanjá proteja meu bem
+<b>Fm7(9)</b>
+      <b>Db7+</b>     <b>Cm7</b>      <b>Fm7(9)</b> <b>Bbm7</b> <b>Cm7</b>
+Que Iemanjá proteja meu bem
+
+ <b>Fm7</b>                        <b>Bbm7</b>     <b>Cm7</b>
+Vou fugir pro Rosa Norte vou te levar comigo
+ <b>Fm7</b>                   <b>Bbm7</b>            <b>Cm7</b>
+Foi o brilho dos teus olhos q mexeu comigo
+<b>Fm7</b>                      <b>Bbm7</b>              <b>Cm7</b>
+Abre a porta do teu corpo que eu quero estar contigo
+ <b>Fm7</b>              <b>Bbm7</b>           <b>Cm7</b>         <b>Fm7(9)</b>
+No barraco na tua onda no meio do teu livro
+
+       <b>Db7+</b>    <b>Cm7</b>     <b>Db7+</b>   <b>Cm7</b> <b>Db7+</b>       <b>Cm7</b>     <b>Fm7(9)</b>
+Quero teu amor ao amanhecer e acordar beijando você
+                <b>Db7+</b>    <b>Cm7</b>   <b>Db7+</b>   <b>Cm7</b>   <b>Db7+</b>     <b>Cm7</b>           <b>Fm7(9)</b>
+E ao entrar no mar vou pedir ao céu que Iemanjá proteja meu bem
+     <b>Db7+</b>     <b>Cm7</b>    <b>Fm7(9)</b> <b>Bbm7</b> <b>Cm7</b>
+Que Iemanjá proteja meu bem
+
+<b>Fm7</b>                <b>Bbm7</b>
+Alalalom, Alalalom
+      <b>Cm7</b>    <b>Fm7</b>
+Alalalalom</pre></section>
+<section id="m9" data-cols="53" hidden><h2>Esperando Na Janela<em>Cogumelo Plutão</em></h2><pre>[Intro] <b>Em7</b>  <b>D/F#</b>  <b>G</b>  <b>A7</b>
+[Primeira Parte]
+        <b>D</b>     <b>G</b>     <b>A7</b>      <b>D2</b>
+Quando me perdi, você apareceu
+      <b>Bm11</b>  <b>G</b>        <b>A7</b>       <b>D2</b>
+Me fazendo rir, do que aconteceu
+      <b>F#m7</b>   <b>Bm11</b>  <b>G</b>             <b>D2</b>
+E de medo olhei   tudo ao meu redor
+      <b>F#m7</b>      <b>Bm11</b>     <b>G</b>      <b>A7</b>     <b>D</b>
+Só assim enxerguei que agora estou melhor
+[Refrão]
+            <b>G</b>          <b>A7</b>   <b>D</b>
+Você é a escada na minha subida
+           <b>G</b>      <b>A7</b>    <b>D</b>
+Você é o amor da minha vida
+                 <b>F#m7</b>            <b>Bm11</b>
+É o meu abrir de olhos, o amanhecer
+    <b>Bm11/A</b>      <b>G</b>   <b>A7</b>   <b>D</b>
+Verdade que me leva a viver
+            <b>G</b>    <b>A7</b>   <b>D</b>
+Você é a espera na janela
+               <b>G</b>     <b>A7</b>     <b>D</b>
+A ave que vem de longe tão bela
+              <b>F#m7</b>         <b>Bm11</b>
+A esperança que arde em calor
+   <b>Bm11/A</b>      <b>G</b>         <b>A7</b>    <b>D2</b>
+Você é a tradução do que é o amor
+[Segunda Parte]
+     <b>D</b>    <b>G</b>          <b>A7</b>           <b>D2</b>
+E a dor saiu, foi você quem me curou
+          <b>Bm11</b>   <b>G</b>          <b>A7</b>             <b>D2</b>
+Quando o mal partiu, vi que algo em mim mudou
+      <b>F#m7</b>          <b>Bm11</b>  <b>G</b>            <b>D2</b>
+No momento em que quis ficar junto de ti
+    <b>F#m7</b>       <b>Bm11</b>          <b>G</b>     <b>A7</b>    <b>D</b>
+E agora sou feliz, pois lhe tenho bem aqui
+[Refrão]
+            <b>G</b>          <b>A7</b>   <b>D</b>
+Você é a escada na minha subida
+           <b>G</b>      <b>A7</b>    <b>D</b>
+Você é o amor da minha vida
+
+                 <b>F#m7</b>            <b>Bm11</b>
+É o meu abrir de olhos, o amanhecer
+    <b>Bm11/A</b>      <b>G</b>   <b>A7</b>   <b>D</b>
+Verdade que me leva a viver
+            <b>G</b>    <b>A7</b>   <b>D</b>
+Você é a espera na janela
+               <b>G</b>     <b>A7</b>     <b>D</b>
+A ave que vem de longe tão bela
+              <b>F#m7</b>         <b>Bm11</b>
+A esperança que arde em calor
+   <b>Bm11/A</b>      <b>G</b>         <b>A7</b>    <b>Em7</b>
+Você é a tradução do que é o amor
+[Ponte]
+<b>D/F#</b>              <b>G</b>   <b>A7</b>              <b>Em7</b>
+     Do que é o amor,    do que é o amor
+<b>D/F#</b>              <b>G</b>
+     Do que é o amor
+[Refrão]
+            <b>G</b>          <b>A7</b>   <b>D</b>
+Você é a escada na minha subida
+           <b>G</b>      <b>A7</b>    <b>D</b>
+Você é o amor da minha vida
+                 <b>F#m7</b>            <b>Bm11</b>
+É o meu abrir de olhos, o amanhecer
+    <b>Bm11/A</b>      <b>G</b>   <b>A7</b>   <b>D</b>
+Verdade que me leva a viver
+            <b>G</b>    <b>A7</b>   <b>D</b>
+Você é a espera na janela
+               <b>G</b>     <b>A7</b>     <b>D</b>
+A ave que vem de longe tão bela
+              <b>F#m7</b>         <b>Bm11</b>
+A esperança que arde em calor
+   <b>Bm11/A</b>      <b>G</b>         <b>A7</b>    <b>Em7</b>
+Você é a tradução do que é o amor
+[Final]
+<b>D/F#</b>              <b>G</b>   <b>A7</b>              <b>Em7</b>
+     Do que é o amor,    do que é o amor
+<b>D/F#</b>              <b>G</b>  <b>A7</b>  <b>D</b>
+     Do que é o amor</pre></section>
+<section id="m10" data-cols="33" hidden><h2>Xote da Alegria<em>Falamansa</em></h2><pre>[Intro] <b>G</b>      <b>D</b>      <b>Em</b>   <b>D</b>
+        <b>G</b>      <b>D</b>      <b>Em</b>   <b>D</b>
+
+[Primeira Parte]
+
+<b>G</b>        <b>D</b>            <b>Em</b>
+   Se um dia alguém mandou
+           <b>Bm</b>            <b>C</b>
+Ser o que sou e o que gostar
+              <b>G</b>          <b>D</b>
+Não sei quem sou e vou mudar
+                               <b>G</b>
+Pra ser aquilo que eu sempre quis
+
+       <b>D</b>         <b>Em</b>
+E se acaso você diz
+              <b>Bm</b>          <b>C</b>
+Que sonha um dia em ser feliz
+            <b>G</b>    <b>D</b> <b>C#</b>
+Vê se fala sério
+
+[Pré-Refrão]
+
+<b>C</b>              <b>G</b>       <b>D</b>   <b>C#</b>
+   Pra que chorar sua mágoa?
+<b>C</b>         <b>G</b>          <b>D</b> <b>C#</b>
+   Se afogando em agonia
+<b>C</b>                  <b>G</b>
+   Contra a tempestade
+           <b>D</b>   <b>C#</b>
+Em copo d'água
+<b>C</b>            <b>G</b>          <b>Am</b>
+   Dance o xote da alegria
+<b>Bm</b>    <b>C</b>   <b>D</b>
+Aaah haa hei hei
+
+[Refrão]
+
+<b>G</b>                      <b>D</b>
+    Se cum dêrum dêrum dêio
+             <b>Em</b>
+Dêrum derundê um dêrum dêrum
+ <b>Bm</b>          <b>C</b>
+Dê iô iô iê iê um dêrum dêrum
+ <b>G</b>         <b>D</b>
+Dêrum derôdô
+
+<b>G</b>                      <b>D</b>
+    Se cum dêrum dêrum dêio
+             <b>Em</b>
+Dêrum derundê um dêrum dêrum
+ <b>Bm</b>          <b>C</b>
+Dê iô iô iê iê um dêrum dêrum
+ <b>G</b>         <b>D</b>
+Dêrum derôdô
+
+( <b>G</b>   <b>D</b>   <b>Em</b>   <b>D</b> )
+( <b>G</b>   <b>D</b>   <b>Em</b>   <b>D</b> )
+
+[Primeira Parte]
+
+<b>G</b>        <b>D</b>            <b>Em</b>
+   Se um dia alguém mandou
+           <b>Bm</b>            <b>C</b>
+Ser o que sou e o que gostar
+              <b>G</b>          <b>D</b>
+Não sei quem sou e vou mudar
+                               <b>G</b>
+Pra ser aquilo que eu sempre quis
+
+       <b>D</b>         <b>Em</b>
+E se acaso você diz
+              <b>Bm</b>          <b>C</b>
+Que sonha um dia em ser feliz
+            <b>G</b>    <b>D</b> <b>C#</b>
+Vê se fala sério
+
+[Pré-Refrão]
+
+<b>C</b>             <b>G</b>       <b>D</b>   <b>C#</b>
+  Pra que chorar sua mágoa?
+<b>C</b>        <b>G</b>          <b>D</b> <b>C#</b>
+  Se afogando em agonia
+<b>C</b>                 <b>G</b>
+  Contra a tempestade
+
+           <b>D</b>   <b>C#</b>
+Em copo d'água
+<b>C</b>            <b>G</b>         <b>Am</b>
+   Dance o xote da alegria
+<b>Bm</b>    <b>C</b>   <b>D</b>
+Aaah haa hei hei
+
+[Refrão]
+
+<b>G</b>                      <b>D</b>
+    Se cum dêrum dêrum dêio
+             <b>Em</b>
+Dêrum derundê um dêrum dêrum
+ <b>Bm</b>          <b>C</b>
+Dê iô iô iê iê um dêrum dêrum
+ <b>G</b>         <b>D</b>
+Dêrum derôdô
+
+<b>G</b>                      <b>D</b>
+    Se cum dêrum dêrum dêio
+             <b>Em</b>
+Dêrum derundê um dêrum dêrum
+ <b>Bm</b>          <b>C</b>
+Dê iô iô iê iê um dêrum dêrum
+ <b>G</b>         <b>D</b>
+Dêrum derôdô
+
+( <b>G</b>   <b>D</b>    <b>Em</b>   <b>D</b> )
+( <b>G</b>   <b>D</b>    <b>Em</b>   <b>D</b> )
+
+[Pré-Refrão]
+
+<b>C</b>              <b>G</b>       <b>D</b>   <b>C#</b>
+   Pra que chorar sua mágoa?
+<b>C</b>         <b>G</b>          <b>D</b> <b>C#</b>
+   Se afogando em agonia
+<b>C</b>                  <b>G</b>
+   Contra a tempestade
+           <b>D</b>   <b>C#</b>
+Em copo d'água
+<b>C</b>            <b>G</b>          <b>Am</b>
+   Dance o xote da alegria
+<b>Bm</b>    <b>C</b>   <b>D</b>
+Aaah haa hei hei
+
+[Refrão]
+
+<b>G</b>                      <b>D</b>
+    Se cum dêrum dêrum dêio
+             <b>Em</b>
+Dêrum derundê um dêrum dêrum
+ <b>Bm</b>          <b>C</b>
+Dê iô iô iê iê um dêrum dêrum
+ <b>G</b>         <b>D</b>
+Dêrum derôdô
+
+<b>G</b>                      <b>D</b>
+    Se cum dêrum dêrum dêio
+             <b>Em</b>
+Dêrum derundê um dêrum dêrum
+ <b>Bm</b>          <b>C</b>
+Dê iô iô iê iê um dêrum dêrum
+ <b>G</b>         <b>D</b>
+Dêrum derôdô
+
+<b>G</b>                      <b>D</b>
+    Se cum dêrum dêrum dêio
+             <b>Em</b>
+Dêrum derundê um dêrum dêrum
+ <b>Bm</b>          <b>C</b>
+Dê iô iô iê iê um dêrum dêrum
+ <b>G</b>         <b>D</b> <b>G</b>
+Dêrum derôdô</pre></section>
+<section id="m11" data-cols="38" hidden><h2>Me Abraça<em>Banda Eva</em></h2><pre>[Intro] <b>A</b> <b>E/G#</b> <b>F#m7</b> <b>C#m7</b>
+        <b>Bm7</b> <b>F#m7</b> <b>Dm6</b>
+        <b>A</b> <b>E/G#</b> <b>F#m7</b> <b>C#m7</b>
+        <b>Bm7</b> <b>F#m7</b> <b>Dm6</b>
+
+[Primeira Parte]
+
+  <b>A</b>                <b>E7(4/9)</b>
+Quando você passa eu
+              <b>A</b>     <b>E7(4/9)</b>
+Sinto o seu cheiro
+  <b>A</b>             <b>E7(4/9)</b>
+Aguça meu faro e disparo
+        <b>A</b>         <b>A7(9/13)</b>
+Em sua caça iaiá
+
+<b>D7M</b>                     <b>C#m7</b>
+O tempo inteiro a te admirar
+ <b>Bm7</b>               <b>C#m7</b>
+Perco o tino paro de pensar
+    <b>D7M</b>
+Seguindo os seus passos
+ <b>E7(4/9)</b>        <b>A</b> <b>E7(4/9)</b>
+Aonde quer que vá
+
+[Primeira Parte]
+
+  <b>A</b>                <b>E7(4/9)</b>
+Quando você passa eu
+              <b>A</b>     <b>E7(4/9)</b>
+Sinto o seu cheiro
+  <b>A</b>             <b>E7(4/9)</b>
+Aguça meu faro e disparo
+        <b>A</b>         <b>A7(9/13)</b>
+Em sua caça iaiá
+
+<b>D7M</b>                     <b>C#m7</b>
+O tempo inteiro a te admirar
+ <b>Bm7</b>               <b>C#m7</b>
+Perco o tino paro de pensar
+    <b>D7M</b>
+Seguindo os seus passos
+ <b>E7(4/9)</b>        <b>A</b> <b>E7(4/9)</b>
+Aonde quer que vá
+
+[Refrão]
+
+   <b>A</b>            <b>E/G#</b>
+Me abraça e me beija
+ <b>F#m7</b>        <b>C#m7</b>
+Me chama de meu amor
+ <b>Bm7</b>           <b>F#m7</b>
+Me abraça e deseja
+ <b>D</b>                <b>E7(4/9)</b>    <b>A</b> <b>E7(4/9)</b>
+Vem mostrar pra mim o seu calor
+
+   <b>A</b>            <b>E/G#</b>
+Me abraça e me beija
+ <b>F#m7</b>        <b>C#m7</b>
+Me chama de meu amor
+ <b>Bm7</b>           <b>F#m7</b>
+Me abraça e deseja
+ <b>D</b>                <b>Dm6</b>        <b>A</b> <b>E7(4/9)</b>
+Vem mostrar pra mim o seu calor
+
+[Segunda Parte]
+
+<b>A</b>                  <b>E/G#</b>
+Eu vejo em seus braços
+<b>F#m7</b>        <b>C#m7</b>
+Um laço perfeito
+  <b>Bm7</b>        <b>F#m7</b>
+Me dá essa chance meu bem
+  <b>Dm6</b>        <b>A</b>
+Me veste de beijos
+  <b>Bm7</b>        <b>F#m7</b>
+Me dá essa chance meu bem
+  <b>Dm6</b>        <b>A</b>      <b>E7(4/9)</b>
+Me cobre de beijos
+
+[Refrão]
+
+   <b>A</b>            <b>E/G#</b>
+Me abraça e me beija
+ <b>F#m7</b>        <b>C#m7</b>
+Me chama de meu amor
+ <b>Bm7</b>           <b>F#m7</b>
+Me abraça e deseja
+ <b>D</b>                <b>E7(4/9)</b>    <b>A</b> <b>E7(4/9)</b>
+Vem mostrar pra mim o seu calor
+
+   <b>A</b>            <b>E/G#</b>
+Me abraça e me beija
+ <b>F#m7</b>        <b>C#m7</b>
+Me chama de meu amor
+ <b>Bm7</b>           <b>F#m7</b>
+Me abraça e deseja
+ <b>D</b>                <b>Dm6</b>        <b>A</b> <b>E7(4/9)</b>
+Vem mostrar pra mim o seu calor
+
+( <b>A</b> <b>E/G#</b> <b>F#m7</b> <b>C#m7</b> )
+( <b>Bm7</b> <b>F#m7</b> <b>Dm6</b> )
+( <b>A</b> <b>E/G#</b> <b>F#m7</b> <b>C#m7</b> )
+( <b>Bm7</b> <b>F#m7</b> <b>Dm6</b> )
+
+[Primeira Parte]
+
+  <b>A</b>                <b>E7(4/9)</b>
+Quando você passa eu
+              <b>A</b>     <b>E7(4/9)</b>
+Sinto o seu cheiro
+  <b>A</b>             <b>E7(4/9)</b>
+Aguça meu faro e disparo
+        <b>A</b>         <b>A7(9/13)</b>
+Em sua caça iaiá
+
+<b>D7M</b>                     <b>C#m7</b>
+O tempo inteiro a te admirar
+ <b>Bm7</b>               <b>C#m7</b>
+Perco o tino paro de pensar
+    <b>D7M</b>
+Seguindo os seus passos
+ <b>E7(4/9)</b>        <b>A</b> <b>E7(4/9)</b>
+Aonde quer que vá
+
+[Refrão]
+
+   <b>A</b>            <b>E/G#</b>
+Me abraça e me beija
+ <b>F#m7</b>        <b>C#m7</b>
+Me chama de meu amor
+ <b>Bm7</b>           <b>F#m7</b>
+Me abraça e deseja
+ <b>D</b>               <b>E7(4/9)</b>     <b>A</b> <b>E7(4/9)</b>
+Vem mostrar pra mim o seu calor
+
+   <b>A</b>            <b>E/G#</b>
+Me abraça e me beija
+ <b>F#m7</b>        <b>C#m7</b>
+Me chama de meu amor
+ <b>Bm7</b>           <b>F#m7</b>
+Me abraça e deseja
+ <b>D</b>                <b>Dm6</b>        <b>A</b> <b>E7(4/9)</b>
+Vem mostrar pra mim o seu calor
+
+[Segunda Parte]
+
+<b>A</b>                  <b>E/G#</b>
+Eu vejo em seus braços
+<b>F#m7</b>        <b>C#m7</b>
+Um laço perfeito
+  <b>Bm7</b>        <b>F#m7</b>
+Me dá essa chance meu bem
+  <b>Dm6</b>        <b>A</b>
+Me veste de beijos
+  <b>Bm7</b>        <b>F#m7</b>
+Me dá essa chance meu bem
+  <b>Dm6</b>        <b>A</b>      <b>E7(4/9)</b>
+Me cobre de beijos
+
+[Refrão]
+
+   <b>A</b>            <b>E/G#</b>
+Me abraça e me beija
+ <b>F#m7</b>        <b>C#m7</b>
+Me chama de meu amor
+ <b>Bm7</b>           <b>F#m7</b>
+Me abraça e deseja
+ <b>D</b>                <b>E7(4/9)</b>    <b>A</b> <b>E7(4/9)</b>
+Vem mostrar pra mim o seu calor
+
+   <b>A</b>            <b>E/G#</b>
+Me abraça e me beija
+ <b>F#m7</b>        <b>C#m7</b>
+Me chama de meu amor
+ <b>Bm7</b>           <b>F#m7</b>
+Me abraça e deseja
+ <b>D</b>               <b>Dm6</b>         <b>A</b>
+Vem mostrar pra mim o seu calor</pre></section>
+<section id="m12" data-cols="48" hidden><h2>Mas Que Nada<em>Jorge Ben Jor</em></h2><pre>[Intro] <b>D7(4/9)</b> <b>Gm7</b> <b>D7(4/9)</b>
+        <b>Gm7</b> <b>D7(4/9)</b> <b>Gm7</b> <b>Cm7</b>
+        <b>F7(9)</b> <b>Bb7M</b> <b>Eb7(9)</b> <b>Ab7M</b>
+        <b>Am7(11)</b> <b>Gm7</b> <b>D7(9+)</b>
+
+[Refrão]
+
+<b>Gm7</b> <b>Cm7</b>     <b>F7</b>   <b>Gm7</b>
+Ô        Ariá raiou
+  <b>D7(9+)</b> <b>Gm7</b> <b>D7(9+)</b>
+Obá obá obá
+<b>Gm7</b> <b>Cm7</b>     <b>F7</b>    <b>Gm7</b>
+Ô        Ariá raiou
+  <b>D7(9+)</b> <b>Gm7</b> <b>D7(9+)</b>
+Obá obá obá
+
+[Primeira Parte]
+
+         <b>Gm7</b>                <b>D7(9+)</b>
+Mas que nada sai da minha frente
+                 <b>Gm7</b>
+Que eu quero passar
+        <b>D7(9+)</b>        <b>Gm7</b>
+Pois o samba está animado
+           <b>D7(9+)</b>    <b>Gm7</b>
+O que eu quero é sambar
+
+Parte 7 de 7
+
+[Pré-Refrão]
+
+      <b>Cm7</b>
+Este samba
+       <b>F7</b>              <b>Gm7</b>
+Que é misto de maracatu
+                  <b>Cm7</b>
+É samba de preto velho
+ <b>F7</b>           <b>Gm7</b>
+Samba de preto tu
+ <b>D7(9+)</b> <b>Gm7</b>
+Mas que nada
+     <b>D7(9+)</b>               <b>Gm7</b>
+Um samba como este tão legal
+    <b>D7(9+)</b>        <b>Gm7</b>
+Você não vai querer
+          <b>D7(9+)</b>      <b>Gm7</b>
+Que eu chegue no final
+
+[Refrão]
+
+<b>Gm7</b> <b>Cm7</b>     <b>F7</b>   <b>Gm7</b>
+Ô        Ariá raiou
+  <b>D7(9+)</b> <b>Gm7</b> <b>D7(9+)</b>
+Obá obá obá
+<b>Gm7</b> <b>Cm7</b>     <b>F7</b>    <b>Gm7</b>
+Ô        Ariá raiou
+  <b>D7(9+)</b> <b>Gm7</b> <b>D7(9+)</b>
+Obá obá obá
+
+( <b>Gm7</b>   <b>Cm7</b> <b>F7</b> )
+( <b>Gm7</b>   <b>D7(9+)</b> <b>Gm7</b>    <b>D7(9+)</b> )
+( <b>Gm7</b>   <b>Cm7</b> <b>F7</b> )
+( <b>Gm7</b>   <b>D7(9+)</b> <b>Gm7</b>    <b>D7(9+)</b> )
+
+[Pré-Refrão]
+
+       <b>Cm7</b>
+Este samba
+        <b>F7</b>               <b>Gm7</b>
+Que é misto de maracatu
+                    <b>Cm7</b>
+É samba de preto velho
+ <b>F7</b>            <b>Gm7</b>
+Samba de preto tu
+ <b>D7(9+)</b> <b>Gm7</b>
+Mas que nada
+     <b>D7(9+)</b>                  <b>Gm7</b>
+Um samba como este tão legal
+    <b>D7(9+)</b>         <b>Gm7</b>
+Você não vai querer
+           <b>D7(9+)</b>       <b>Gm7</b>
+Que eu chegue no final
+
+[Refrão]
+<b>Gm7</b> <b>Cm7</b>     <b>F7</b>   <b>Gm7</b>
+Ô        Ariá raiou
+  <b>D7(9+)</b> <b>Gm7</b> <b>D7(9+)</b>
+Obá obá obá
+<b>Gm7</b> <b>Cm7</b>     <b>F7</b>    <b>Gm7</b>
+Ô        Ariá raiou
+  <b>D7(9+)</b> <b>Gm7</b> <b>D7(9+)</b>
+Obá obá obá
+
+[Final] <b>Gm7</b>   <b>D7(9+)</b>      <b>Gm7</b>       <b>D7(9+)</b>
+        <b>Gm7</b>   <b>D7(9+)</b>      <b>Gm7</b>       <b>D7(9+)</b>
+        <b>Gm7</b>   <b>D7(9+)</b>      <b>Gm7</b>       <b>D7(9+)</b>   <b>Gm7</b></pre></section>
+<section id="m13" data-cols="49" hidden><h2>Alguém Me Avisou<em>Dona Ivone Lara</em></h2><pre>[Intro] <b>G</b>      <b>D7</b>    <b>G</b>   <b>D7</b>
+
+             <b>G</b>    <b>D7</b>
+Foram me chamar
+            <b>G</b>                      <b>D7</b>
+Eu estou aqui, o que é que há
+             <b>G</b>    <b>D7</b>
+Foram me chamar
+            <b>G</b>                      <b>D7</b>
+Eu estou aqui, o que é que há
+
+           <b>G</b>             <b>C</b>        <b>Bm</b>    <b>Am</b>
+Eu vim de lá, eu vim de lá pequenininho
+      <b>G</b>        <b>C</b>         <b>Bm</b>
+Mas, eu vim de lá pequinininho
+   <b>E7</b>          <b>A7</b>                  <b>D7</b>         <b>G</b>
+Alguém me avisou pra pisar nesse chão devagarinho
+   <b>E7</b>          <b>A7</b>                  <b>D7</b>         <b>G</b>
+Alguém me avisou pra pisar nesse chão devagarinho
+
+        <b>E7</b>       <b>Am</b>
+Sempre fui obediente
+         <b>D7</b>         <b>G</b>
+Mas não pude resistir
+<b>E7</b>                 <b>Am</b>
+Foi numa roda de samba
+                        <b>D7</b>              <b>G</b>
+Que eu juntei-me aos bambas pra me distrair
+           <b>E7</b>            <b>Am</b>
+Quando eu voltar pra Bahia
+      <b>D7</b>               <b>G</b>
+Terei muito o que contar
+     <b>E7</b>             <b>Am</b>
+Óh padrinho não se zangue
+                 <b>D7</b>
+Que eu nasci no samba
+             <b>G</b>   <b>D7</b>
+Não posso parar</pre></section>
+<section id="m14" data-cols="51" hidden><h2>Cerveja de Garrafa (Fumaça Que Eu Faço)<em>Atitude 67</em></h2><pre>[Intro] <b>E9</b>      <b>A9</b>    <b>E9</b>   <b>A9</b>
+
+[Primeira Parte]
+
+        <b>E9</b>
+Bacana como tá legal aqui
+        <b>A9</b>
+Você é sempre um bom motivo pra eu querer ser feliz
+          <b>E9</b>
+Me dá um gole dessa sua paz
+             <b>A9</b>
+Hoje eu te vi trocando a roupa e tá bonito demais
+   <b>E9</b>                     <b>A9</b>
+É doce, cê tem um jeito doce
+             <b>E9</b>        <b>A9</b>
+O seu olhar é doce, é doce
+
+[Pré-Refrão]
+
+         <b>E7M</b>
+E aí me leva pra qualquer lugar
+           <b>A7M</b>
+Porque se for ideia sua acho que eu devo gostar
+        <b>E7M</b>
+Independente do que acontecer
+          <b>A7M</b>
+O teu sorriso volta e meia vai permanecer
+ <b>E9</b>                    <b>A9</b>
+Doce, cê tem um jeito doce
+               <b>E9</b>      <b>A9</b>
+O seu olhar é doce, é doce
+
+[Refrão]
+
+<b>E7M</b>                                        <b>F#m</b>
+   Mas gosta de boteco e de cerveja de garrafa
+           <b>B7</b>             <b>E7M</b>
+E nunca ligou pra toda fumaça que eu faço
+
+E toda vez que eu relaxo
+       <b>F#m</b>                      <b>B7</b>
+Eu imagino um mundo belo assim com você do lado
+
+<b>E7M</b>                                    <b>F#m</b>
+   Gosta de boteco e de cerveja de garrafa
+           <b>B7</b>             <b>E7M</b>
+E nunca ligou pra toda fumaça que eu faço
+E toda vez que eu relaxo
+       <b>F#m</b>                      <b>B7</b>
+Eu imagino um mundo belo assim com você do lado
+
+[Primeira Parte]
+
+ <b>E9</b>
+Bacana como tá legal aqui
+        <b>A9</b>
+Você é sempre um bom motivo pra eu querer ser feliz
+          <b>E9</b>
+Me dá um gole dessa sua paz
+             <b>A9</b>
+Hoje eu te vi trocando a roupa e tá bonito demais
+    <b>E9</b>                    <b>A9</b>
+É doce, cê tem um jeito doce
+             <b>E9</b>        <b>A9</b>
+O seu olhar é doce, é doce
+
+[Pré-Refrão]
+
+         <b>E7M</b>
+E aí me leva pra qualquer lugar
+           <b>A7M</b>
+Porque se for ideia sua acho que eu devo gostar
+        <b>E7M</b>
+Independente do que acontecer
+          <b>A7M</b>
+O teu sorriso volta e meia vai permanecer
+ <b>E9</b>                    <b>A9</b>
+Doce, cê tem um jeito doce
+               <b>E9</b>      <b>A9</b>
+O seu olhar é doce, é doce
+
+[Refrão]
+
+<b>E7M</b>                                           <b>F#m</b>
+      Mas gosta de boteco e de cerveja de garrafa
+
+           <b>B7</b>             <b>E7M</b>
+E nunca ligou pra toda fumaça que eu faço
+E toda vez que eu relaxo
+       <b>F#m</b>                      <b>B7</b>
+Eu imagino um mundo belo assim com você do lado
+
+<b>E7M</b>                                    <b>F#m</b>
+   Gosta de boteco e de cerveja de garrafa
+           <b>B7</b>             <b>E7M</b>
+E nunca ligou pra toda fumaça que eu faço
+E toda vez que eu relaxo
+       <b>F#m</b>                      <b>B7</b>
+Eu imagino um mundo belo assim com você do lado
+
+ <b>E9</b>                    <b>A9</b>
+Doce, cê tem um jeito doce
+               <b>E9</b>    <b>A9</b>    <b>E9</b>
+O seu olhar é doce, doce</pre></section>
+<section id="m15" data-cols="37" hidden><h2>Pé Na Areia<em>Diogo Nogueira</em></h2><pre>[Intro] <b>G7M</b>        <b>D7M(2)</b>      <b>G7M</b>
+
+[Primeira Parte]
+
+<b>D7M(2)</b>
+       Vamos amor, vamos curtir
+          <b>Am7</b>
+Bora pra beira do mar
+        <b>D7(9)</b>         <b>G7M</b>
+Vamos pra onde tá fazendo mais calor
+   <b>G6</b>                  <b>Gm7</b>
+E ninguém pode nos achar
+
+<b>D7M(2)</b>
+          Bora viver
+                 <b>Am7</b>       <b>D7(9)</b>
+Você e eu agora, eu e você
+                     <b>G7M</b>           <b>G6</b>
+Vamos pra onde tudo pode acontecer
+           <b>Eb7M</b>
+Inclusive nada
+
+[Pré-Refrão]
+
+<b>Em7(9)</b>
+       Nada pode ser melhor
+                <b>D7M(2)</b>         <b>Em7(9)</b>
+Do que a gente junto, nós dois
+
+Mil ideias e uma história de amor
+  <b>D7M(2)</b>               <b>Em7(9)</b>
+E o assunto é nós dois
+
+Dois amantes namorando
+              <b>D7M(2)</b>
+Na beira da praia, iá iá iá
+<b>Em7(9)</b>
+       Nada pode ser melhor
+
+               F#7(4)    (frase)
+Pra gente se amar
+
+[Refrão]
+
+        <b>Em7(9)</b>       <b>G7M</b>
+Pé na areia, a caipirinha
+         <b>D7M(2)</b>       <b>B7</b>
+Água de coco, a cervejinha
+        <b>Em7(9)</b>        <b>G7M</b>
+Pé na areia, água de coco
+          <b>D7M(2)</b> <b>B7</b>
+Beira do mar
+
+        <b>Em7(9)</b>       <b>G7M</b>
+Pé na areia, a caipirinha
+         <b>D7M(2)</b>       <b>B7</b>
+Água de coco, a cervejinha
+        <b>Em7(9)</b>        <b>G7M</b>
+Pé na areia, água de coco
+          <b>D7M(2)</b>
+Beira do mar
+
+[Primeira Parte]
+
+<b>D7M(2)</b>
+       Vamos amor, vamos curtir
+          <b>Am7</b>
+Bora pra beira do mar
+        <b>D7(9)</b>         <b>G7M</b>
+Vamos pra onde tá fazendo mais calor
+   <b>G6</b>                  <b>Gm7</b>
+E ninguém pode nos achar
+
+<b>D7M(2)</b>
+         Bora viver
+                 <b>Am7</b>
+Você e eu agora, eu e você
+        <b>D7(9)</b>        <b>G7M</b>           <b>G6</b>
+Vamos pra onde tudo pode acontecer
+           <b>Eb7M</b>
+Inclusive nada
+
+[Pré-Refrão]
+
+<b>Em7(9)</b>
+         Nada pode ser melhor
+
+                <b>D7M(2)</b>         <b>Em7(9)</b>
+Do que a gente junto, nós dois
+
+Mil ideias e uma história de amor
+       <b>D7M(2)</b>          <b>Em7(9)</b>
+E o assunto é nós dois
+
+Dois amantes namorando
+              <b>D7M(2)</b>
+Na beira da praia, iá iá iá
+<b>Em7(9)</b>
+       Nada pode ser melhor
+               F#7(4) (frase)
+Pra gente se amar
+
+[Refrão Final]
+
+        <b>Em7(9)</b>       <b>G7M</b>
+Pé na areia, a caipirinha
+         <b>D7M(2)</b>       <b>B7</b>
+Água de coco, a cervejinha
+        <b>Em7(9)</b>        <b>G7M</b>
+Pé na areia, água de coco
+          <b>D7M(2)</b> <b>B7</b>
+Beira do mar
+
+        <b>Em7(9)</b>       <b>G7M</b>
+Pé na areia, a caipirinha
+         <b>D7M(2)</b>       <b>B7</b>
+Água de coco, a cervejinha
+        <b>Em7(9)</b>        <b>G7M</b>
+Pé na areia, água de coco
+          <b>A6/B</b>
+Beira do mar
+
+        <b>Em7(9)</b>       <b>G7M</b>
+Pé na areia, a caipirinha
+         <b>D7M(2)</b>       <b>B7</b>
+Água de coco, a cervejinha
+        <b>Em7(9)</b>        <b>G7M</b>
+Pé na areia, água de coco
+          <b>D7M(2)</b> <b>B7</b>
+Beira do mar
+
+        <b>Em7(9)</b>       <b>G7M</b>
+Pé na areia, a caipirinha
+
+         <b>D7M(2)</b>       <b>B7</b>
+Água de coco, a cervejinha
+        <b>Em7(9)</b>        <b>G7M</b>
+Pé na areia, água de coco
+          <b>D7M(2)</b>
+Beira do mar
+
+[Final] <b>G7M</b>   <b>D7M(2)</b>   <b>G7M</b>   <b>D7M(2)</b></pre></section>
+<section id="m16" data-cols="30" hidden><h2>Bom Senso<em>Tim Maia</em></h2><pre><b>Em7</b>                       <b>Bm7</b>
+ Já virei calçada maltratada
+                      <b>Em7</b>
+E, na virada, quase nada
+             <b>Bm7</b>
+Me restou a curtição
+<b>Em7</b>                   <b>Bm7</b>
+ Já rodei o mundo, quase mudo
+      <b>Em7</b>
+No entanto, num segundo
+                   <b>Bm7</b>
+Este livro veio à mão
+
+       <b>Em7</b>    <b>Bm7</b>
+Já senti saudade
+        <b>Em7</b>           <b>Bm7</b>
+Já fiz muita coisa errada
+      <b>Em7</b> <b>Bm7</b>
+Já pedi ajuda
+       <b>Em</b>     <b>Bm</b>
+Já dormi na rua
+
+<b>D</b>                <b>G</b>
+  Mas lendo atingi o Bom Senso
+<b>D</b>                <b>Bm</b>       <b>A</b>
+  Mas lendo atingi o Bom Senso
+   <b>G</b>   <b>F#7</b> <b>Bm7</b>     <b>Em7</b> <b>Bm7</b> <b>Em7</b>
+A imunização racional
+
+<b>Em7</b>                      <b>Bm7</b>
+ Já virei calçada maltratada
+                     <b>Em7</b>
+E, na virada, quase nada
+             <b>Bm7</b>
+Me restou a curtição
+<b>Em7</b>                  <b>Bm7</b>
+ Já rodei o mundo, quase mudo
+
+      <b>Em7</b>
+No entanto, num segundo
+                   <b>Bm7</b>
+Este livro veio à mão
+
+       <b>Em7</b>    <b>Bm7</b>
+Já senti saudade
+        <b>Em7</b>           <b>Bm7</b>
+Já fiz muita coisa errada
+      <b>Em7</b> <b>Bm7</b>
+Já dormi na rua
+       <b>Em</b>     <b>Bm</b>
+Já pedi ajuda
+
+<b>D</b>                <b>G</b>
+  Mas lendo atingi o Bom Senso
+<b>D</b>                <b>Bm</b>       <b>A</b>
+  Mas lendo atingi o Bom Senso
+   <b>G</b>   <b>F#7</b> <b>Bm7</b>     <b>Em7</b> <b>Bm7</b> <b>Em7</b>
+A imunização racional
+
+       <b>Em7</b>    <b>Bm7</b>
+Já senti saudade
+        <b>Em7</b>           <b>Bm7</b>
+Já fiz muita coisa errada
+      <b>Em7</b> <b>Bm7</b>
+Já dormi na rua
+       <b>Em</b>     <b>Bm</b>
+Já pedi ajuda
+
+<b>D</b>                <b>G</b>
+  Mas lendo atingi o Bom Senso
+<b>D</b>                <b>Bm</b>       <b>A</b>
+  Mas lendo atingi o Bom Senso
+   <b>G</b>   <b>F#7</b> <b>Bm7</b>     <b>Em7</b> <b>Bm7</b> <b>Em7</b>
+A imunização racional</pre></section>
+<section id="m17" data-cols="46" hidden><h2>Conselho<em>Grupo Revelação</em></h2><pre> <b>G</b>
+Deixe de lado esse baixo astral
+          <b>Bm</b>
+Erga a cabeça enfrente o mal
+              <b>Dm</b>         <b>G7</b>             <b>C</b>
+Que agindo assim será vital para o seu coração
+
+          <b>Cm</b>                 <b>Bm</b>      <b>F7</b>     <b>E7</b>
+É que em cada experiência se aprende uma lição
+          <b>Am</b>            <b>A7</b>
+Eu já sofri por amar assim
+         <b>D7</b>                  <b>D</b>
+Me dediquei mas foi tudo em vão
+
+      <b>G</b>          <b>Bm</b>
+Pra que se lamentar
+           <b>Dm</b>     <b>G7</b>       <b>C</b>
+Se em sua vida   pode encontrar
+        <b>Cm</b>            <b>Bm</b>     <b>E7</b>
+Quem te ame com toda força e ardor
+   <b>Am</b>    <b>D#7</b>   <b>D7</b> <b>G</b>           <b>D7</b>
+Assim sucumbirá a dor (tem que lutar)
+
+           <b>G</b>
+Tem que lutar
+         <b>Bm</b>
+Não se abater
+          <b>Dm</b>   <b>G7</b>
+Só se entregar
+           <b>C</b>
+A quem te merecer
+
+           <b>Cm</b>
+Não estou dando nem vendendo
+   <b>Bm</b>     <b>F7</b>     <b>E7</b>
+É como o ditado diz
+          <b>Am</b>             <b>D</b>      <b>G</b>           <b>D7</b>
+O meu conselho é pra te ver feliz
+
+           <b>G</b>
+Tem que lutar
+         <b>Bm</b>
+Não se abater
+          <b>Dm</b>   <b>G7</b>
+Só se entregar
+           <b>C</b>
+A quem te merecer
+
+           <b>Cm</b>
+Não estou dando nem vendendo
+   <b>Bm</b>      <b>F7</b>     <b>E7</b>
+É como o ditado diz
+          <b>Am</b>             <b>D</b>     <b>G</b> <b>D7</b>
+O meu conselho é pra te ver feliz
+
+ <b>G</b>
+Deixe de lado esse baixo astral
+          <b>Bm</b>
+Erga a cabeça enfrente o mal
+              <b>Dm</b>         <b>G7</b>             <b>C</b>
+Que agindo assim será vital para o seu coração
+
+          <b>Cm</b>                 <b>Bm</b>      <b>F7</b>     <b>E7</b>
+É que em cada experiência se aprende uma lição
+          <b>Am</b>            <b>A7</b>
+Eu já sofri por amar assim
+         <b>D7</b>                  <b>D</b>
+Me dediquei mas foi tudo em vão
+
+      <b>G</b>          <b>Bm</b>
+Pra que se lamentar
+           <b>Dm</b>       <b>G7</b>       <b>C</b>
+Se em sua vida    pode encontrar
+        <b>Cm</b>             <b>Bm</b>      <b>E7</b>
+Quem te ame com toda força e ardor
+   <b>Am</b>       <b>D7</b>   <b>G</b> <b>D7</b>
+Assim sucumbirá a dor
+
+           <b>G</b>
+Tem que lutar
+         <b>Bm</b>
+Não se abater
+          <b>Dm</b>   <b>G7</b>
+Só se entregar
+           <b>C</b>
+A quem te merecer
+
+           <b>Cm</b>
+Não estou dando nem vendendo
+   <b>Bm</b>          <b>E7</b>
+É como o ditado diz
+          <b>Am</b>             <b>D7</b>    <b>G</b>    <b>D7</b>
+O meu conselho é pra te ver feliz
+
+           <b>G</b>
+Tem que lutar
+         <b>Bm</b>
+Não se abater
+          <b>Dm</b>   <b>G7</b>
+Só se entregar
+           <b>C</b>
+A quem te merecer
+
+           <b>Cm</b>
+Não estou dando nem vendendo
+   <b>Bm</b>      <b>F7</b>     <b>E7</b>
+É como o ditado diz
+          <b>Am</b>             <b>D</b>      <b>G</b>
+O meu conselho é pra te ver feliz
+
+[FInal] <b>E7</b>   <b>Am</b>   <b>D</b>    <b>G</b></pre></section>
+<section id="m18" data-cols="39" hidden><h2>Borracho Y Loco<em>Vera Loca</em></h2><pre>[Intro] <b>Em</b>  <b>B</b>
+        <b>Em</b>  <b>Bm</b>  <b>Am</b>  <b>Em</b>
+[Tab - Intro]
+<b>Em</b>
+Querem me incomodar
+Tentam me ver gritar
+ <b>Bm</b>
+Sou como uma pedra
+Palavras não me tocam
+  <b>Am</b>
+E dentro há um vulcão
+Pronto a estourar
+<b>Em</b>                     <b>B7</b>
+   Queria estar tranquilo
+<b>Em</b>
+Eu Não aguento mais
+Minha situação
+<b>Bm</b>
+Ando desolado
+Sem você do meu lado
+<b>Am</b>
+Parece não ter fim
+Essa desilusão
+ <b>Em</b>              <b>B7</b>
+Quero tomar um vinho
+<b>Em</b>   <b>Bm</b>    <b>Am</b>    <b>Em</b>        <b>B7</b>
+Oooh!! ohohohohohohoohohoh!
+              <b>Em</b>
+E agora estou aqui
+           <b>Bm</b>
+Borracho y loco
+          <b>Am</b>
+E meu coração idiota
+        <b>Em</b>    <b>B7</b>
+Ainda chora
+            <b>Em</b>
+E eu te esperarei
+
+                   <b>Bm</b>
+Te esperarei pra sempre
+             <b>Am</b>
+Baby até hoje eu não sei
+                   <b>Em</b>   <b>B7</b>
+Por que você foi embora
+<b>Em</b>
+Querem me incomodar
+Tentam me ver gritar
+ <b>Bm</b>
+Sou como uma pedra
+Palavras não me tocam
+  <b>Am</b>
+E dentro há um vulcão
+Pronto a estourar
+<b>Em</b>                     <b>B7</b>
+   Queria estar tranquilo
+<b>Em</b>
+Não não não aguento mais
+Minha situação
+<b>Bm</b>
+Ando desolado
+Sem você do meu lado
+<b>Am</b>
+Parece não ter fim
+Essa desilusão
+ <b>Em</b>              <b>B7</b>
+Quero tomar um vinho
+<b>Em</b>   <b>Bm</b>    <b>Am</b>    <b>Em</b>        <b>B7</b>
+Oooh!! ohohohohohohoohohoh!
+              <b>Em</b>
+E agora estou aqui
+           <b>Bm</b>
+Borracho y loco
+          <b>Am</b>
+E meu coração idiota
+        <b>Em</b>    <b>B7</b>
+Ainda chora
+                <b>Em</b>
+E eu te esperarei
+
+                   <b>Bm</b>
+Te esperarei pra sempre
+              <b>Am</b>
+Baby até hoje eu não sei
+                   <b>Em</b>  <b>B7</b>
+Por que você foi embora</pre></section>
+<section id="m19" data-cols="64" hidden><h2>Beleza Rara<em>Banda Eva</em></h2><pre>[Primera Parte]
+
+        <b>C</b>
+Eu não posso deixar que o tempo te leve
+   <b>Dm7</b>
+Jamais para longe de mim
+                             <b>G</b>           <b>C</b>    <b>G</b>
+Pois o nosso romance, minha vida, é tão lindo
+          <b>C</b>
+És quem manda e desmanda nesse coração
+        <b>Dm7</b>
+Que só bate em razão de te amar
+                   <b>G</b>         <b>C</b>   <b>G</b>
+Daria o mundo a você, se preciso
+
+      <b>C</b>
+Você tem o aroma das rosas
+                    <b>Dm7</b>
+Me envolve em teu cheiro e assim faz ninar
+                       <b>G</b>          <b>C</b>   <b>G</b>
+A imensa vontade de estar ao seu lado
+
+       <b>C</b>
+Nem o mar tem o brilho encantante
+              <b>Dm7</b>
+Como dos teus olhos, minha pedra rara
+                         <b>G</b>              <b>C</b>   <b>C7</b>
+Eu não vou negar, sem você o meu mundo para
+
+[Pré-Refrão]
+
+     <b>F</b>                     <b>G/F</b>
+Mil voltas, ô, voltas que dei
+    <b>Em</b>                     <b>A7</b>
+Querendo de uma vez encontrar
+       <b>Dm7</b>               <b>G</b>      <b>Gm7</b>   <b>C7</b>
+Um alguém que levasse a sério amar
+     <b>F</b>                     <b>G/F</b>
+Mil voltas, ô, voltas que dei
+    <b>Em</b>                     <b>A7</b>
+Querendo de uma vez encontrar
+       <b>Dm7</b>           <b>G</b>          <b>C</b>   <b>G</b>
+Um alguém igual a você, beleza rara
+
+[Refrão]
+
+      <b>C</b>            <b>Dm7</b>
+Hoje sou feliz e canto
+        <b>G</b>           <b>C</b> <b>G</b>
+Só por causa de você
+      <b>C</b>                   <b>Dm7</b>
+Hoje sou feliz, feliz e canto
+                 <b>G</b>      <b>C</b> <b>G</b>
+Só porque amo, amor, você
+
+      <b>C</b>            <b>Dm7</b>
+Hoje sou feliz e canto
+        <b>G</b>           <b>C</b> <b>G</b>
+Só por causa de você
+      <b>C</b>                   <b>Dm7</b>
+Hoje sou feliz, feliz e canto
+                 <b>G</b>      <b>C</b> <b>C7</b>    <b>C7(9)</b>
+Só porque amo, amor, você
+
+[Solo] <b>Fm</b>   <b>Bb</b>    <b>Eb7M</b>   <b>Ebm7</b>
+
+[Segunda Parte]
+
+        <b>Db</b>
+Eu não posso deixar que o tempo te leve
+   <b>Ebm7</b>
+Jamais para longe de mim
+                             <b>Ab</b>          <b>Db</b>     <b>Ab</b>
+Pois o nosso romance, minha vida, é tão lindo
+         <b>Db</b>
+És quem manda e desmanda nesse coração
+        <b>Ebm7</b>
+Que só bate em razão de te amar
+   <b>Ab</b>                        <b>Db</b> <b>Ab</b>
+Daria o mundo a você, se preciso
+
+      <b>Db</b>
+Você tem o aroma das rosas
+                    <b>Ebm7</b>
+Me envolve em teu cheiro e assim faz ninar
+    <b>Ab</b>                            <b>Db</b> <b>Ab</b>
+A imensa vontade de estar ao seu lado
+
+       <b>Db</b>
+Nem o mar tem o brilho encantante
+              <b>Ebm7</b>
+Como dos teus olhos, minha pedra rara
+                         <b>Ab</b>             <b>Db</b> <b>Db7</b>
+Eu não vou negar, sem você o meu mundo para
+
+[Pré-Refrão]
+
+     <b>Gb</b>                     <b>Ab/Gb</b>
+Mil voltas, ô, voltas que dei
+    <b>Fm</b>                      <b>Bb7</b>
+Querendo de uma vez encontrar
+       <b>Ebm7</b>              <b>Ab</b>       <b>Abm7</b>   <b>Db7</b>
+Um alguém que levasse a sério amar
+
+     <b>Gb</b>                    <b>Ab/Gb</b>
+Mil voltas, ô, voltas que dei
+    <b>Fm</b>                     <b>Bb7</b>
+Querendo de uma vez encontrar
+       <b>Ebm7</b>          <b>Ab</b>          <b>Db</b> <b>Ab</b>
+Um alguém igual a você, beleza rara
+
+[Refrão Final]
+
+      <b>Db</b>          <b>Ebm7</b>
+Hoje sou feliz e canto
+        <b>Ab</b>          <b>Db</b> <b>Ab</b>
+Só por causa de você
+      <b>Db</b>                  <b>Ebm7</b>
+Hoje sou feliz, feliz e canto
+                 <b>Ab</b>     <b>Db</b> <b>Ab</b>
+Só porque amo, amor, você
+
+      <b>Db</b>          <b>Ebm7</b>
+Hoje sou feliz e canto
+        <b>Ab</b>          <b>Db</b> <b>Ab</b>
+Só por causa de você
+      <b>Db</b>                  <b>Ebm7</b>
+Hoje sou feliz, feliz e canto
+                 <b>Ab</b>     <b>Db</b> <b>Ab</b>
+Só porque amo, amor, você
+      <b>Db</b>          <b>Ebm7</b>
+Hoje sou feliz e canto
+        <b>Ab</b>          <b>Db</b> <b>Ab</b>
+Só por causa de você
+      <b>Db</b>                  <b>Ebm7</b>
+Hoje sou feliz, feliz e canto
+                 <b>Ab</b>     <b>Db</b>
+Só porque amo, amor, você
+
+    <b>A7</b>          <b>Ab</b>            <b>Ab/Gb</b>   <b>Abm7</b>       <b>Bb</b>    <b>Bb7</b>     <b>C</b></pre></section>
+<section id="m20" data-cols="57" hidden><h2>Bebete Vãobora<em>Jorge Ben Jor</em></h2><pre>[Intro] <b>F#m</b>       <b>A7</b>    <b>F#m/A</b> <b>C#7</b>
+        <b>F#m</b>       <b>A7</b>    <b>A6</b> <b>C#7</b>
+
+ <b>F#m</b>         <b>A7</b>      <b>F#m/A</b>               <b>C#7</b>
+Bebete vãobora pois já está na hora
+ <b>F#m</b>         <b>A7</b>      <b>F#m/A</b>               <b>C#7</b>
+Bebete vãobora pois já está na hora
+ <b>F#m</b>               <b>A7</b>                  <b>F#m/A</b>
+Olha que o galo canto e sol vai raiar
+                <b>C#7</b>
+E você não parou de sambar
+<b>F#m</b>                    <b>A7</b>
+Eu sei que você me é fiel
+                 <b>F#m/A</b>                    <b>C#7</b>
+Mas é que os vizinhos já estão a olhar e falar
+<b>F#m</b>         <b>A7</b>             <b>F#m/A</b>            <b>C#7</b>
+Eu sou o seu homem e você minha mulher
+    <b>F#m</b>                    <b>A7</b>
+Mas quem não chora não mama
+                <b>F#m/A</b>                     <b>C#7</b>
+E o nosso nenê já tá chorando querendo mamar
+<b>F#m</b>               <b>A7</b>                <b>F#m/A</b>
+E você sabe muito bem que logo mais eu tenho que
+       <b>C#7</b>
+Trabalhar
+        <b>F#m</b>                      <b>A7</b>       <b>F#m/A</b>
+Já não posso mais chegar atrasado e nem pensar em
+    <b>C#7</b>
+Faltar
+<b>F#m</b>            <b>A7</b>             <b>F#m/A</b>             <b>C#7</b>
+Pois o novo gerente não é lá muito meu amigo
+<b>F#m</b>                                   <b>A7</b>            <b>F#m/A</b>
+E depois como é que eu posso comprar estando a perigo
+                    <b>C#7</b>          <b>F#m</b>
+Novas Sandálias pra você sambar
+ <b>A7</b>      <b>F#m/A</b>       <b>C#7</b>
+Bebete oh Bebete
+
+ <b>F#m</b>       <b>A7</b>   <b>F#m/A</b>             <b>C#7</b>
+Bebete vãobora pois já está na hora
+ <b>F#m</b>       <b>A7</b>   <b>F#m/A</b>             <b>C#7</b>
+Bebete vãobora pois já está na hora</pre></section>
+<section id="m21" data-cols="39" hidden><h2>Alô Virgínia<em>Grupo Chocolate</em></h2><pre>[Intro] <b>A7M</b>       <b>E7(4/9)</b>
+
+[Primeira Parte]
+
+Eu tava quase esquecendo
+
+Eu já não tava sofrendo
+
+A minha vida vivendo
+           <b>A7M</b>
+Até sentir     o cheiro dela
+
+O cheiro dela
+
+    <b>E7(4/9)</b>      ( <b>E7(4+/9)</b> ) <b>E7(4/9)</b>
+E quando eu vejo já            era
+        ( <b>E7(4+/9)</b> ) <b>E7(4/9)</b>
+O coração a________celera
+      ( <b>E7(4+/9)</b> ) <b>E7(4/9)</b>
+Aquela mesma     novela
+             <b>A7M</b>
+É só sentir      o cheiro dela
+
+Uhhh
+
+[Pré-Refrão]
+
+    <b>D6(9)</b>                   <b>E/D</b>
+Eu juro que eu tentei ignorar
+    <b>D6(9)</b>                      <b>G#m7(11)</b>
+Eu fiz de tudo mas não consegui
+  <b>C#m7</b>
+Agora eu vou ter que apelar
+
+[Refrão]
+
+<b>A</b> <b>G/B</b> <b>A/C#</b> <b>D7M(9)</b>
+A_lo Vir___ginia
+
+                            <b>C#m7</b>
+Me ajuda a esquecer essa menina
+    <b>F#7(13-)</b>                <b>Bm7</b>
+Cancela o body splash de Vanilla
+   <b>E7(4/9)</b>              <b>A7M</b>
+Proibe a mulherada de usar
+
+<b>A7M</b> <b>G/B</b> <b>A/C#</b> <b>D7M(9)</b>
+A___lo Vir___ginia
+                         <b>C#m7</b>
+Na hora que eu to quase superando
+    <b>G/A</b>                 <b>Bm7</b>
+Eu sinto esse perfume exalando
+   <b>E7(9)</b>                 Riff
+E aí me dá vontade de ligar
+
+[Primeira Parte]
+
+    <b>E7(4/9)</b>
+Eu tava quase esquecendo
+
+Eu já não tava sofrendo
+
+A minha vida vivendo
+           <b>A7M</b>
+Até sentir     o cheiro dela
+
+O cheiro dela
+
+    <b>E7(4/9)</b>      ( <b>E7(4+/9)</b> ) <b>E7(4/9)</b>
+E quando eu vejo já            era
+        ( <b>E7(4+/9)</b> ) <b>E7(4/9)</b>
+O coração a_______celera
+      ( <b>E7(4+/9)</b> ) <b>E7(4/9)</b>
+Aquela mesma     novela
+             <b>A7M</b>
+É só sentir      o cheiro dela
+
+Uhhh
+
+[Pré-Refrão]
+
+    <b>D6(9)</b>
+Eu juro que eu tentei ignorar
+                              <b>G#m</b>
+Eu fiz de tudo mas não consegui
+
+  <b>C#m7</b>
+Agora eu vou ter que apelar
+
+[Refrão]
+
+<b>A</b> <b>G/B</b> <b>A/C#</b> <b>D7M(9)</b>
+A_lo Vir___ginia
+                            <b>C#m7</b>
+Me ajuda a esquecer essa menina
+    <b>F#7(13-)</b>                <b>Bm7</b>
+Cancela o body splash de Vanilla
+   <b>E7(4/9)</b>              <b>A7M</b>
+Proibe a mulherada de usar
+
+<b>A7M</b> <b>G/B</b> <b>A/C#</b> <b>D7M(9)</b>
+A___lo Vir___ginia
+                         <b>C#m7</b>
+Na hora que eu to quase superando
+    <b>G/A</b>                 <b>Bm7</b>
+Eu sinto esse perfume exalando
+   <b>E7(9)</b>                 <b>A</b>
+E aí me dá vontade de ligar
+
+<b>A</b> <b>G/B</b> <b>A/C#</b> <b>D7M(9)</b>
+A_lo Vir___ginia
+                            <b>C#m7</b>
+Me ajuda a esquecer essa menina
+    <b>F#7(13-)</b>                <b>Bm7</b>
+Cancela o body splash de Vanilla
+   <b>E7(4/9)</b>              <b>A7M</b>
+Proibe a mulherada de usar
+
+<b>A7M</b> <b>G/B</b> <b>A/C#</b> <b>D7M(9)</b>
+A___lo Vir___ginia
+                         <b>C#m7</b>
+Na hora que eu to quase superando
+    <b>G/A</b>                 <b>Bm7</b>
+Eu sinto esse perfume exalando
+   <b>E7(9)</b>                 <b>A</b>
+E aí me dá vontade de ligar
+
+[Final] <b>A</b>   <b>A2</b></pre></section>
+<section id="m22" data-cols="57" hidden><h2>Falta Você<em>Thiaguinho</em></h2><pre>[Intro] <b>E7M(9)</b>         <b>E7(4/9)</b>       <b>A7M</b>    <b>C7M</b>        <b>D7</b>
+
+[Primeira Parte]
+
+ <b>E7M(9)</b>
+Juro que eu não sei mais
+                <b>Bm7(9/11)</b>
+O que eu vou falar
+                <b>A7M</b>
+Quando você me perguntar
+  <b>D7(4/9)</b>                  <b>E7M(9)</b>
+"Tudo bem, como vai a sua vida?"
+                                 <b>Bm7</b>
+Como fosse uma questão já respondida
+                                 <b>A7M</b>
+Uma história que ficou mal resolvida
+
+Feito uma mensagem
+               <b>D7(13)</b>             <b>D7(4/9)</b>
+Que nunca foi lida
+
+[Pré-Refrão]
+
+          <b>E7M(9)</b>
+Posso te responder
+         <b>Bm7</b>         <b>A7M</b>
+O que você quiser ouvir
+          <b>D7(4/9)</b>
+Mas a verdade é essa aqui
+
+[Refrão]
+
+          <b>E7M</b>
+Falta de tudo, não sei de nada
+         <b>E7(4/9)</b>
+É só trabalho, volto pra casa
+         <b>A7M</b>
+Não tem você
+
+ <b>D7(4/9)</b>
+Falta você!
+              <b>E7M</b>
+Não tem seu cheiro no travesseiro
+             <b>E7(4/9)</b>
+Quando me espalho na nossa cama
+         <b>A7M</b>
+Não tem você
+ <b>C7M</b>     <b>D7(4/9)</b>
+Falta você!
+
+           <b>E7M</b>
+Falta de tudo, não sei de nada
+          <b>E7(4/9)</b>
+É só trabalho, volto pra casa
+          <b>A7M</b>
+Não tem você
+ <b>D7(4/9)</b>
+Falta você!
+               <b>E7M</b>
+Não tem seu cheiro no travesseiro
+              <b>E7(4/9)</b>
+Quando me espalho na nossa cama
+          <b>A7M</b>
+Não tem você
+ <b>C7M</b>      <b>D7(4/9)</b>
+Falta você!
+ <b>E7M</b>     <b>E7(4/9)</b> <b>A7M</b> <b>C7M</b> <b>D7</b>
+La   laiá, laiá
+
+[Primeira Parte]
+
+ <b>E7M(9)</b>
+Juro que eu não sei mais
+                <b>Bm7</b>
+O que eu vou falar
+                <b>A7M</b>
+Quando você me perguntar
+  <b>D7(4/9)</b>                  <b>E7M(9)</b>
+"Tudo bem, como vai a sua vida?"
+                                 <b>Bm7</b>
+Como fosse uma questão já respondida
+                                 <b>A7M</b>
+Uma história que ficou mal resolvida
+
+Feito uma mensagem
+
+               <b>D7(4/9)</b>
+Que nunca foi lida
+
+[Pré-Refrão]
+
+          <b>E7M(9)</b>
+Posso te responder
+         <b>Bm7</b>         <b>A7M</b>
+O que você quiser ouvir
+          <b>D7(4/9)</b>
+Mas a verdade é essa aqui
+
+[Refrão]
+
+          <b>E7M</b>
+Falta de tudo, não sei de nada
+         <b>E7(4/9)</b>
+É só trabalho, volto pra casa
+         <b>A7M</b>
+Não tem você
+ <b>D7(4/9)</b>
+Falta você!
+              <b>E7M</b>
+Não tem seu cheiro no travesseiro
+             <b>E7(4/9)</b>
+Quando me espalho na nossa cama
+         <b>A7M</b>
+Não tem você
+ <b>C7M</b>     <b>D7(4/9)</b>
+Falta você!
+
+ <b>E7M</b>
+Falta de tudo, não sei de nada
+         <b>E7(4/9)</b>
+É só trabalho, volto pra casa
+         <b>A7M</b>
+Não tem você
+ <b>D7(4/9)</b>
+Falta você!
+              <b>E7M</b>
+Não tem seu cheiro no travesseiro
+             <b>E7(4/9)</b>
+Quando me espalho na nossa cama
+         <b>A7M</b>
+Não tem você
+ <b>C7M</b>     <b>D7(4/9)</b>
+Falta você!
+
+ <b>E7M</b>    <b>E7(4/9)</b>    <b>A7M</b>   <b>C7M</b>       <b>D7</b>
+La   laiá, laiá
+
+[Primeira Parte]
+
+ <b>E7M(9)</b>
+Juro que eu não sei mais
+                <b>Bm7(9/11)</b>
+O que eu vou falar
+                <b>A7M</b>
+Quando você me perguntar
+  <b>D7(13)</b>         <b>D7(4/9)</b>   <b>E7M(9)</b>
+"Tudo bem, como vai a sua vida?"</pre></section>
+<section id="m23" data-cols="41" hidden><h2>Várias Queixas<em>Gilsons</em></h2><pre>[Primeira Parte]
+        <b>Am7(9)</b>
+Pode fazer o que quiser
+        <b>Em7</b>
+Até me machucar
+            <b>Am7(9)</b>              <b>Em7</b>
+Transborda no meu coração, só amor!
+           <b>Am7(9)</b>
+Desde o momento que eu te vi
+            <b>Em7</b>
+Não pude acreditar
+               <b>Am7(9)</b>             <b>Em7</b>
+Mas se eu não conseguir, vem me amar
+[Refrão]
+               <b>G7M</b>
+Várias queixas
+                     <b>Am7(9)</b>
+Várias queixas de você
+<b>C7</b>                     <b>G7M(13)</b>
+   Por que fez isso comigo
+                      <b>Am7(9)</b>
+Estamos junto e misturado
+     <b>C7</b>                    <b>G7M(13)</b>
+Meu bem quero ser seu namorado
+               <b>G7M</b>
+Várias queixas
+                     <b>Am7(9)</b>
+Várias queixas de você
+<b>C7</b>                     <b>G7M(13)</b>
+   Por que fez isso comigo
+                      <b>Am7(9)</b>
+Estamos junto e misturado
+     <b>C7</b>                    <b>G7M(13)</b>
+Meu bem quero ser seu namorado
+[Segunda Parte]
+               <b>G7M(13)</b>
+O meu corpo balança
+                           <b>Am7(9)</b>
+Querendo encontrar o seu amor
+                        <b>C7</b>
+O swingue do Olodum me leva
+             <b>G7M(13)</b>
+Com você eu vou
+O meu corpo balança
+
+                           <b>Am7(9)</b>
+Querendo encontrar o seu amor
+                        <b>C7</b>
+O swingue do Olodum me leva
+             <b>G7M(13)</b>
+Com você eu vou
+Me leva  amor
+     <b>Am7(9)</b>
+Meu bem querer
+    <b>C7</b>
+Me leva que assim
+                     <b>G7M(13)</b>
+Eu fico louco com você
+Me leva  amor
+     <b>Am7(9)</b>
+Meu bem querer
+    <b>C7</b>
+Me leva que assim
+                     <b>G7M(13)</b>
+Eu fico louco com você
+[Refrão]
+               <b>G7M</b>
+Várias queixas
+                     <b>Am7(9)</b>
+Várias queixas de você
+<b>C7</b>                     <b>G7M(13)</b>
+   Por que fez isso comigo
+                      <b>Am7(9)</b>
+Estamos junto e misturado
+     <b>C7</b>                    <b>G7M(13)</b>
+Meu bem quero ser seu namorado
+Várias queixas
+                     <b>Am7(9)</b>
+Várias queixas de você
+<b>C7</b>                     <b>G7M(13)</b>
+   Por que fez isso comigo
+                      <b>Am7(9)</b>
+Estamos junto e misturado
+     <b>C7</b>                    <b>G7M(13)</b>
+Meu bem quero ser seu namorado
+     <b>Am7(9)</b>                 <b>G7M(13)</b>
+Meu bem  quero ser seu namorado
+     <b>Am7(9)</b>                 <b>G7M(13)</b>
+Meu bem  quero ser seu namorado
+
+     <b>C7M</b>        <b>Cm7</b>
+Meu bem  quero ser seu namorado
+<b>G7M</b>
+    Várias queixas</pre></section>
+<section id="m24" data-cols="38" hidden><h2>Coração Partido<em>Grupo Menos É Mais</em></h2><pre>[Intro]
+
+[Primeira Parte]
+
+<b>F#</b>               <b>F#5+</b>
+Eu tentei ficar com você
+      <b>F#6</b>                 <b>Cm7(5-)</b>
+Eu lutei, insisti, persisti
+          <b>A#m</b>
+Mas você só brincou
+
+ <b>G#m7</b>                     <b>B/C#</b>
+Sempre me levou na brincadeira
+                   <b>F#7M</b>
+E preferiu a vida de solteira
+      <b>F#7M(5+)</b>           <b>F#7M(6)</b>
+Vida de balada, vida de revoada
+    <b>Cm7(5-)</b> <b>F7(13-)</b>      <b>A#m</b>
+E agora     vem se    arrepender
+
+       <b>G#m7</b>
+Se você me amava
+         <b>B/C#</b>    <b>C#/B</b>
+Porque me machucou
+         <b>A#m7</b>
+Se me amava
+    <b>E7</b>        <b>D#7</b>
+Cê foi me trair porquê?
+
+Parte 5 de 5 (Frase 1)
+
+[Refrão]
+
+              <b>G#m7</b>
+Eu não vou negar que ainda te amo
+            <b>B/C#</b>           <b>C#/B</b>
+Mas você merece o meu abandono
+
+                  <b>A#m7</b>
+O que eu mais queria era ficar contigo
+             <b>D#7(4)</b>             <b>D#7</b>
+Mas você deixou meu coração partido
+
+                <b>G#m7</b>
+E agora nem pintada de ouro
+
+Eu te quero
+                   <b>B/C#</b>
+Eu não vou sentir pena de te ver
+    <b>C#/B</b>
+sofrendo
+                 <b>A#m7</b>
+Cê vai sentir a dor que eu tô sentido
+                      <b>D#7(4)</b>      <b>D#7</b>
+E vai se arrepender de vacilar comigo
+
+              <b>G#m7</b>
+Eu não vou negar que ainda te amo
+            <b>B/C#</b>           <b>C#/B</b>
+Mas você merece o meu abandono
+                   <b>A#m7</b>
+O que eu mais queria era ficar contigo
+             <b>D#7(4)</b>             <b>D#7</b>
+Mas você deixou meu coração partido
+
+                <b>G#m7</b>
+E agora nem pintada de ouro
+
+Eu te quero
+                    <b>B/C#</b>
+Eu não vou sentir pena de te ver
+    <b>C#/B</b>
+sofrendo
+                 <b>A#m7</b>
+Cê vai sentir a dor que eu tô sentido
+              <b>C#/D#</b>
+E vai se arrepender de vacilar comigo
+
+(Frase 1)
+
+[Primeira Parte]
+
+<b>F#</b>               <b>F#5+</b>
+Eu tentei ficar com você
+
+      <b>F#6</b>                 <b>Cm7(5-)</b>
+Eu lutei, insisti, persisti
+       <b>F7(13-)</b> <b>A#m</b>
+Mas você       só brincou
+
+ <b>G#m7</b>                     <b>B/C#</b>
+Sempre me levou na brincadeira
+                   <b>F#</b>
+E preferiu a vida de solteira
+      <b>F#5+</b>               <b>F#6</b>
+Vida de balada, vida de revoada
+    <b>Cm7(5-)</b> <b>F7(13-)</b>      <b>A#m</b>
+E agora     vem se    arrepender
+
+       <b>G#m7</b>
+Se você me amava
+         <b>B/C#</b>    <b>C#/B</b>
+Porque me machucou
+         <b>A#m7</b>
+Se me amava
+    <b>E7</b>        <b>D#7</b>
+Cê foi me trair porquê?
+
+[Refrão]
+
+              <b>G#m7</b>
+Eu não vou negar que ainda te amo
+            <b>B/C#</b>           <b>C#/B</b>
+Mas você merece o meu abandono
+                   <b>A#m7</b>
+O que eu mais queria era ficar contigo
+
+             <b>D#7(4)</b>             <b>D#7</b>
+Mas você deixou meu coração partido
+
+                <b>G#m7</b>
+E agora nem pintada de ouro
+
+Eu te quero
+                   <b>B/C#</b>
+Eu não vou sentir pena de te ver
+    <b>C#/B</b>
+sofrendo
+                 <b>A#m7</b>
+Cê vai sentir a dor que eu tô sentido
+                      <b>D#7(4)</b>      <b>D#7</b>
+E vai se arrepender de vacilar comigo
+
+              <b>G#m7</b>
+Eu não vou negar que ainda te amo
+            <b>B/C#</b>           <b>C#/B</b>
+Mas você merece o meu abandono
+                   <b>A#m7</b>
+O que eu mais queria era ficar contigo
+             <b>D#7(4)</b>             <b>D#7</b>
+Mas você deixou meu coração partido
+
+                <b>G#m7</b>
+E agora nem pintada de ouro
+
+Eu te quero
+                   <b>B/C#</b>
+Eu não vou sentir pena de te ver
+    <b>C#/B</b>
+sofrendo
+                 <b>A#m7</b>
+Cê vai sentir a dor que eu tô sentido
+                      <b>D#7(4)</b>      <b>D#7</b>
+E vai se arrepender de vacilar comigo
+
+( <b>G#m7</b>    <b>B/C#</b> )
+
+[Final]
+
+   <b>F#</b>                        <b>G#m7</b>
+Tiritas pa' este corazón partí'o
+   B/C#                     (Frase 2)
+Tiritas pa' este corazón partí'o
+           <b>F#7M</b>
+Ai mi corazón</pre></section>
+<section id="m25" data-cols="33" hidden><h2>Pingos de Amor<em>Papas da Língua</em></h2><pre>[Intro] <b>G</b>
+[Primeira Parte]
+        <b>G</b>
+A vida passa, eu telefono
+                      <b>Am7</b>
+E você já não atende mais
+          <b>C</b>
+Será que já não temos tempo
+                     <b>G</b>
+Nem coragem de dialogar
+Ainda ontem, pela praia
+                           <b>Am7</b>
+Alguma coisa me lembrou você
+          <b>C</b>
+E veio a noite e namorados se
+                         <b>G</b>
+Encontrando e eu estava só
+[Refrão]
+       <b>Bm</b>  <b>Am</b>             <b>G</b>
+Vamos ser  outra vez nós dois
+        <b>Bm</b>  <b>Am</b>         <b>G</b>
+Vai chover pingos de amor
+       <b>Bm</b>  <b>Am</b>             <b>G</b>
+Vamos ser  outra vez nós dois
+        <b>Bm</b>  <b>Am</b>
+Vai chover pingos de
+  <b>C</b>  <b>D</b>
+Amor ooh
+(  )<b>G</b>
+[Primeira Parte]
+        <b>G</b>
+A vida passa, eu telefono
+                      <b>Am7</b>
+E você já não atende mais
+          <b>C</b>
+Será que já não temos tempo
+                     <b>G</b>
+Nem coragem de dialogar
+Ainda ontem, pela praia
+                           <b>Am7</b>
+Alguma coisa me lembrou você
+
+          <b>C</b>
+E veio a noite e namorados se
+                         <b>G</b>
+Encontrando e eu estava só
+[Refrão]
+       <b>Bm</b>  <b>Am</b>             <b>G</b>
+Vamos ser  outra vez nós dois
+        <b>Bm</b>  <b>Am</b>         <b>G</b>
+Vai chover pingos de amor
+       <b>Bm</b>  <b>Am</b>             <b>G</b>
+Vamos ser  outra vez nós dois
+        <b>Bm</b>  <b>Am</b>
+Vai chover pingos de
+  <b>C</b>  <b>D</b>
+Amor ooh
+(   <b>G</b> <b>Am7</b>   )<b>C</b>
+(   <b>G</b> <b>Am7</b>   )<b>C</b>
+[Refrão]
+       <b>Bm</b>  <b>Am</b>             <b>G</b>
+Vamos ser  outra vez nós dois
+        <b>Bm</b>  <b>Am</b>         <b>G</b>
+Vai chover pingos de amor
+       <b>Bm</b>  <b>Am</b>             <b>G</b>
+Vamos ser  outra vez nós dois
+        <b>Bm</b>  <b>Am</b>         <b>G</b>
+Vai chover pingos de amor
+       <b>Bm</b>  <b>Am</b>             <b>G</b>
+Vamos ser  outra vez nós dois
+        <b>Bm</b>  <b>Am</b>
+Vai chover pingos de
+  <b>C</b>  <b>D</b>   <b>G</b>
+Amor ooh</pre></section>
+<section id="m26" data-cols="48" hidden><h2>O Descobridor Dos Sete Mares<em>Tim Maia</em></h2><pre>[Intro] <b>Gm7</b>      <b>C7(9)</b>    <b>Gm7</b>   <b>C7(9)</b>
+           <b>Gm7</b>   <b>C7(9)</b>    <b>Gm7</b>   <b>C7(9)</b>
+
+[Primeira Parte]
+
+ <b>Gm7</b>                         <b>C7(9)</b>
+     Uma luz azul me guia
+          <b>Gm7</b>
+Com a firmeza
+                    <b>C7(9)</b>
+E os lampejos do farol
+ <b>Gm7</b>                      <b>C7(9)</b>
+       E os recifes lá de cima
+       <b>Gm7</b>                     <b>C7(9)</b>
+Me avisam dos perigos de chegar
+<b>Gm7</b>                      <b>C7(9)</b>
+    Angra dos Reis e Ipanema
+    <b>Gm7</b>            <b>C7(9)</b>
+Iracema, Itamaracá
+<b>Gm7</b>                      <b>C7(9)</b>
+   Porto Seguro, São Vicente
+         <b>Gm7</b>                              <b>C7(9)</b>
+Braços abertos sempre a esperar
+
+[Refrão]
+
+              <b>Dm7</b>        <b>G7(13-)</b>     <b>G7</b>
+Pois bem cheguei
+                      <b>Cm7</b>
+Quero ficar bem à vontade
+       <b>F7</b>             <b>Dm7</b>          <b>G7(13-)</b>    <b>G7</b>
+Na verdade, eu sou assim
+                      <b>Cm7</b>
+Descobridor dos sete mares
+     <b>F7</b>
+Navegar eu quero
+
+[Primeira Parte]
+
+ <b>Gm7</b>                     <b>C7(9)</b>
+       Uma luz azul me guia
+          <b>Gm7</b>
+Com a firmeza
+ <b>Gm7</b>                            <b>C7(9)</b>
+       E os recifes lá de cima
+       <b>Gm7</b>                     <b>C7(9)</b>
+Me avisam dos perigos de chegar
+<b>Gm7</b>                      <b>C7(9)</b>
+    Angra dos Reis e Ipanema
+
+      <b>Gm7</b>                 <b>C7(9)</b>
+Iracema, Itamaracá
+<b>Gm7</b>                      <b>C7(9)</b>
+    Porto Seguro, São Vicente
+         <b>Gm7</b>                    <b>C7(9)</b>
+Braços abertos sempre a esperar
+
+[Refrão]
+
+              <b>Dm7</b>         <b>G7(13-)</b>
+Pois bem cheguei
+                            <b>Cm7</b>
+Quero ficar bem à vontade
+       <b>F7</b>             <b>Dm7</b>           <b>G7(13-)</b>
+Na verdade, eu sou assim
+                      <b>Cm7</b>
+Descobridor dos sete mares
+     <b>F7</b>
+Navegar eu quero
+
+( <b>Gm7</b>       <b>C7(9)</b>   <b>Gm7</b>   <b>C7(9)</b> )
+( <b>Gm7</b>       <b>C7(9)</b>   <b>Gm7</b>   <b>C7(9)</b> )
+( <b>Gm7</b>       <b>C7(9)</b>   <b>Gm7</b>   <b>C7(9)</b> )
+( <b>Gm7</b>       <b>C7(9)</b>   <b>Gm7</b>   <b>C7(9)</b> )
+
+[Segunda Parte]
+
+<b>Gm7</b>                       <b>C7(9)</b>
+      Uma lua me ilumina
+            <b>Gm7</b>                          <b>C7(9)</b>
+Com a clareza e o brilho do cristal
+<b>Gm7</b>                           <b>C7(9)</b>
+    Transando as cores desta vida
+         <b>Gm7</b>                   <b>C7(9)</b>
+Vou colorindo a alegria de chegar
+<b>Gm7</b>                 <b>C7(9)</b>
+      Boa viagem, Ubatuba
+        <b>Gm7</b>             <b>C7(9)</b>
+Grumari, Leme e Guarujá
+<b>Gm7</b>                      <b>C7(9)</b>
+    Praia Vermelha, Ilhabela
+         <b>Gm7</b>                    <b>C7(9)</b>
+Braços abertos sempre a esperar
+
+[Refrão]
+
+              <b>Dm7</b>         <b>G7(13-)</b>   <b>G7</b>
+Pois bem cheguei
+                            <b>Cm7</b>
+Quero ficar bem à vontade
+
+          <b>F7</b>                 <b>Dm7</b>   <b>G7(13-)</b>   <b>G7</b>
+Na verdade, eu sou assim
+                      <b>Cm7</b>
+Descobridor dos sete mares
+     <b>F7</b>
+Navegar eu quero
+
+[Final]        <b>Gm7</b>   <b>C7(9)</b>   <b>Gm7</b>   <b>C7(9)</b>
+               <b>Gm7</b>   <b>C7(9)</b>   <b>Gm7</b>   <b>C7(9)</b>
+               <b>Gm7</b>   <b>C7(9)</b>   <b>Gm7</b>   <b>C7(9)</b>
+               <b>Gm7</b>   <b>C7(9)</b>   <b>Gm7</b>   <b>C7(9)</b>   <b>Gm7</b></pre></section>
+<section id="m27" data-cols="36" hidden><h2>País Tropical<em>Jorge Ben Jor</em></h2><pre>[Intro]
+
+[Parte 1]
+
+[Parte 2]
+
+( <b>G7</b>    <b>C7</b>       <b>D7</b> )
+( <b>G7</b>    <b>C7</b>       <b>D7</b> )
+( <b>G7</b>    <b>C7</b>       <b>D7</b> )
+( <b>G7</b>    <b>C7</b>       <b>D7</b> )
+
+[Refrão]
+
+ <b>Em7</b>    <b>D</b>    <b>C</b>       <b>D7</b>       <b>Em7</b>
+Moro          num país tropical
+<b>D</b> <b>C</b>            <b>D7</b>       <b>Em7</b>
+      Abençoado por Deus
+<b>D</b>        <b>C</b>          <b>D7</b> <b>Em7</b>
+   E bonito por natureza
+       <b>D</b>       <b>C</b>
+Mas que beleza
+     <b>D7</b> <b>Em7</b> <b>D</b> <b>C</b>
+Em fevereiro
+  <b>D7</b>         <b>Em7</b> <b>D</b> <b>C</b>
+Tem carnaval
+                 <b>D7</b>
+Eu tenho um carro
+                    <b>Em7</b>     <b>D</b>
+E uma guitarra cantante
+          <b>C</b>
+Sou Flamengo
+            <b>D7</b>             <b>G7</b>
+E minha nega continua deliciante
+
+[Segunda Parte]
+
+    <b>C7</b>
+Sambaby
+Sambaby
+                          <b>G7</b>
+Eu posso não ser um band leader
+                   <b>C7</b>
+Pois é, mas assim mesmo lá em casa
+
+Todos meus amigos
+                         <b>G7</b>
+Meus camaradinhas me respeitam
+        <b>C7</b>
+Pois é, essa é a razão da simpatia
+                   <b>D7</b>
+Do poder, do algo mais e da alegria
+
+[Refrão]
+
+ <b>Em7</b>   <b>D</b>   <b>C</b>         <b>D7</b>       <b>Em7</b>
+Moro          num país tropical
+<b>D</b> <b>C</b>            <b>D7</b>       <b>Em7</b>
+      Abençoado por Deus
+<b>D</b>        <b>C</b>          <b>D7</b> <b>Em7</b>
+   E bonito por natureza
+       <b>D</b>       <b>C</b>
+Mas que beleza
+     <b>D7</b> <b>Em7</b> <b>D</b> <b>C</b>
+Em fevereiro
+  <b>D7</b>         <b>Em7</b> <b>D</b> <b>C</b>
+Tem carnaval
+                 <b>D7</b>
+Eu tenho um carro
+                    <b>Em7</b>     <b>D</b>
+E uma guitarra cantante
+          <b>C</b>
+Sou Flamengo
+            <b>D7</b>             <b>G7</b>
+E minha nega continua deliciante
+
+[Segunda Parte]
+
+    <b>C7</b>
+Sambaby
+
+Sambaby
+                                 <b>G7</b>
+Sou um menino de mentalidade mediana
+                   <b>C7</b>
+Pois é, mas assim mesmo
+Feliz da vida, contente
+                     <b>G7</b>
+Não devo nada a ninguém
+         <b>C7</b>
+Pois é, pois eu sou feliz
+                    <b>D7</b>
+Muito feliz comigo mesmo
+
+[Refrão Final]
+
+ <b>Em7</b>       <b>D</b>   <b>C</b>
+Mó
+     <b>D7</b>        <b>Em7</b> <b>D</b> <b>C</b>
+Num pa-tro-pi
+       <b>D7</b>       <b>Em7</b> <b>D</b>
+Abençoa-por-dê
+     <b>C</b>         <b>D7</b>   <b>Em7</b>
+E-buni-por-na-turê
+     <b>D</b>      <b>C</b>
+Ma-que-belê
+    <b>D7</b>      <b>Em7</b> <b>D</b> <b>C</b>
+Em feverê
+ <b>D7</b>       <b>Em7</b> <b>D</b> <b>C</b>
+Tem carná
+         <b>D7</b>        <b>Em7</b> <b>D</b>
+Tem um cá, um viô
+         <b>C</b>
+Sou flamê
+           <b>D7</b>       <b>G7</b>
+Tenhuma nê chamá____terê
+            <b>C7</b>
+Sou fla-fla
+    <b>D7</b>         <b>G7</b>
+Ela é mê-mê
+            <b>C7</b>
+Sou fla-fla
+    <b>D7</b>         <b>G7</b>
+Ela é mê-mê
+
+[Final] <b>C7</b>         <b>D7</b>   <b>G7</b></pre></section>
+<section id="m28" data-cols="49" hidden><h2>Saideira<em>Skank</em></h2><pre>[Intro] <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+        <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+        <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+        <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+        <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+        <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+        <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+        <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+[Primeira Parte]
+          <b>Am7</b>     <b>C</b>    <b>Bm7/5-</b>
+Tem um lugar diferente
+      <b>E7</b>         <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+Lá depois da saideira
+     <b>Am7</b>   <b>C</b>      <b>Bm7/5-</b>
+Quem é de beijo, beija
+           <b>E7</b>       <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+Quem é de luta, capoeira
+          <b>Am7</b>     <b>C</b>    <b>Bm7/5-</b>
+Tem um lugar diferente
+      <b>E7</b>         <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+Lá depois da saideira
+     <b>Am7</b>       <b>C</b>      <b>Bm7/5-</b>
+Tem homem que vira macaco
+      <b>E7</b>            <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+E mulher que vira freira
+[Refrão]
+      <b>Am7</b>        <b>C</b>
+Comandante! Capitão
+       <b>Bm7/5-</b>      <b>E7</b>
+Tio! Brother! Camarada
+    <b>Am7</b>     <b>C</b>
+Chefia! Amigão
+       <b>Bm7/5-</b>     <b>E7</b>
+Desce mais uma rodada
+      <b>Am7</b>        <b>C</b>
+Comandante! Capitão
+       <b>Bm7/5-</b>      <b>E7</b>
+Tio! Brother! Camarada
+    <b>Am7</b>     <b>C</b>
+Chefia! Amigão
+       <b>Bm7/5-</b>     <b>E7</b>
+Desce mais uma rodada
+       <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+Desce mais
+
+       <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>   <b>E7</b>
+Desce mais,           ê ê
+( <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>  )
+( <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b> )
+[Primeira Parte]
+          <b>Am7</b>     <b>C</b>    <b>Bm7/5-</b>
+Tem um lugar diferente
+      <b>E7</b>         <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+Lá depois da saideira
+        <b>Am7</b>    <b>C</b>    <b>Bm7/5-</b>
+Tem bandeira que recolhe
+        <b>E7</b>           <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+Tem bandeira que hasteia
+          <b>Am7</b>     <b>C</b>    <b>Bm7/5-</b>
+Tem um lugar diferente
+      <b>E7</b>         <b>Am7</b>   <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+Lá depois da saideira
+     <b>Am7</b>    <b>C</b>    <b>Bm7/5-</b>
+É tomando uma gelada
+        <b>E7</b>        <b>Am7</b>
+Que se cura bebedeira
+<b>C</b>       <b>Bm7/5-</b>   <b>E7</b>
+  Uu... ê      ê
+[Refrão]
+      <b>Am7</b>        <b>C</b>
+Comandante! Capitão
+       <b>Bm7/5-</b>      <b>E7</b>
+Tio! Brother! Camarada
+    <b>Am7</b>     <b>C</b>
+Chefia! Amigão
+       <b>Bm7/5-</b>     <b>E7</b>
+Desce mais uma rodada
+      <b>Am7</b>        <b>C</b>
+Comandante! Capitão
+       <b>Bm7/5-</b>      <b>E7</b>
+Tio! Brother! Camarada
+    <b>Am7</b>     <b>C</b>
+Chefia! Amigão
+       <b>Bm7/5-</b>     <b>E7</b>
+Desce mais uma rodada
+( <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b> )
+( <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b> )
+
+( <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b> )
+( <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b> )
+[Primeira Parte]
+          <b>Am7</b>     <b>C</b>    <b>Bm7/5-</b>
+Tem um lugar diferente
+      <b>E7</b>         <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+Lá depois da saideira
+     <b>Am7</b>   <b>C</b>      <b>Bm7/5-</b>
+Quem é de beijo, beija
+           <b>E7</b>       <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+Quem é de luta, capoeira
+          <b>Am7</b>     <b>C</b>    <b>Bm7/5-</b>
+Tem um lugar diferente
+      <b>E7</b>         <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+Lá depois da saideira
+     <b>Am7</b>       <b>C</b>      <b>Bm7/5-</b>
+Tem homem que vira macaco
+      <b>E7</b>            <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+E mulher que vira freira
+[Refrão]
+      <b>Am7</b>        <b>C</b>
+Comandante! Capitão
+       <b>Bm7/5-</b>      <b>E7</b>
+Tio! Brother! Camarada
+    <b>Am7</b>     <b>C</b>
+Chefia! Amigão
+       <b>Bm7/5-</b>     <b>E7</b>
+Desce mais uma rodada
+      <b>Am7</b>        <b>C</b>
+Comandante! Capitão
+       <b>Bm7/5-</b>      <b>E7</b>
+Tio! Brother! Camarada
+    <b>Am7</b>     <b>C</b>
+Chefia! Amigão
+       <b>Bm7/5-</b>     <b>E7</b>
+Desce mais uma rodada
+       <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+Desce mais
+       <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>   <b>E7</b>
+Desce mais,           ê ê
+      <b>Am7</b>        <b>C</b>
+Comandante! Capitão
+       <b>Bm7/5-</b>      <b>E7</b>
+Tio! Brother! Camarada
+    <b>Am7</b>     <b>C</b>
+Chefia! Amigão
+       <b>Bm7/5-</b>     <b>E7</b>
+Desce mais uma rodada
+[Final] <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+        <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+        <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>
+        <b>Am7</b>  <b>C</b>  <b>Bm7/5-</b>  <b>E7</b>  <b>Am7</b></pre></section>
+<section id="m29" data-cols="39" hidden><h2>Taj Mahal<em>Jorge Ben Jor</em></h2><pre>[Intro] <b>F#m</b> <b>D</b> <b>E</b>
+        <b>F#m</b> <b>D</b> <b>E</b>
+        <b>F#m</b> <b>F#m7M</b> <b>F#m7</b>
+        <b>Bm7</b> <b>C#m7(9)</b>
+        <b>F#m</b> <b>F#m7M</b> <b>F#m7</b>
+
+[Primeira Parte]
+
+ <b>Bm7</b>                 <b>C#m7(9)</b>    <b>F#m</b>
+Foi a mais linda história de amor
+           <b>Bm7</b>      <b>C#m7(9)</b>         <b>F#m</b>
+Que me contaram e agora eu vou contar
+     <b>Bm7</b>                    <b>C#m7(9)</b>
+Do amor do príncipe Shá-Jehan
+          <b>F#m</b>             <b>F#m7M</b> <b>F#m7</b>
+Pela princesa Muntz Mahal
+     <b>Bm7</b>                    <b>C#m7(9)</b>
+Do amor do príncipe Shá-Jehan
+          <b>F#m</b>
+Pela princesa Muntz Mahal
+
+[Refrão]
+
+Tê tê tê
+ <b>Bm7</b>
+Tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêtê
+       <b>Bm7</b>   <b>C#m7</b> <b>F#m</b>
+Taj Mahal        Taj Mahal
+       <b>Bm7</b>   <b>C#m7</b> <b>F#m</b>
+Taj Mahal        Taj Mahal
+
+[Refrão]
+
+    <b>Bm7</b>
+Tê tê
+
+Tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêtê
+
+[Segunda Parte]
+
+ <b>Bm7</b>              <b>E7(9)</b>      <b>F#m</b>
+Foi uma linda história de amor
+           <b>Bm7</b>      <b>E7(9)</b>          <b>F#m</b>
+Que me contaram e agora eu vou contar
+     <b>Bm7</b>              <b>E7(9)</b>
+Do amor do príncipe Sha-Jehan
+       <b>F#m</b>
+Pela princesa Muntz Mahal
+     <b>Bm7</b>                    <b>C#m7</b>
+Do amor do príncipe Sha-Jehan
+          <b>D#m</b>
+Pela princesa Muntz Mahal
+
+[Refrão]
+
+Tê tê tê
+ <b>Bm7</b>
+Tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêtê
+
+       <b>Bm7</b>   <b>C#m7</b> <b>F#m</b>
+Taj Mahal        Taj Mahal
+       <b>Bm7</b>   <b>C#m7</b> <b>F#m</b>
+Taj Mahal        Taj Mahal
+
+Tê tê
+ <b>Bm7</b>
+Tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêtê
+
+[Segunda Parte]
+
+ <b>Bm7</b>              <b>E7(9)</b>      <b>F#m</b>
+Foi uma linda história de amor
+           <b>Bm7</b>      <b>E7(9)</b>          <b>F#m</b>
+Que me contaram e agora eu vou contar
+     <b>Bm7</b>              <b>E7(9)</b>
+Do amor do príncipe Sha-Jehan
+       <b>F#m</b>
+Pela princesa Muntz Mahal
+     <b>Bm7</b>                    <b>C#m7</b>
+Do amor do príncipe Sha-Jehan
+          <b>D#m</b>
+Pela princesa Muntz Mahal
+
+[Refrão]
+
+Tê
+ <b>Bm7</b>
+Tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêtê
+
+[Solo 1] Bm7   C#m7   F#m
+         <b>Bm7</b>   <b>C#m7</b>   <b>D#m</b>
+
+[Refrão]
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêtê
+
+[Solo 2] Bm7   C#m7   F#m
+         <b>Bm7</b>   <b>C#m7</b>   <b>D#m</b>
+
+[Refrão]
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêtê
+
+[Solo 3] Bm7    C#m7   F#m
+         <b>Bm7</b>    <b>C#m7</b>   <b>D#m</b>
+
+[Refrão]
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêtê
+
+[Solo 4] Bm7    C#m7   F#m
+         <b>Bm7</b>    <b>C#m7</b>   <b>D#m</b>
+
+[Refrão]
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêtê
+
+[Solo 5] Bm7    C#m7   F#m
+         <b>Bm7</b>    <b>C#m7</b>   <b>D#m</b>
+
+[Refrão]
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêtê
+
+[Solo 6] Bm7     C#m7   F#m
+           <b>Bm7</b>   <b>C#m7</b>   <b>D#m</b>
+
+[Refrão]
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêtê
+
+[Solo 7] Bm7     C#m7   F#m
+         <b>Bm7</b>     <b>C#m7</b>   <b>D#m</b>
+
+[Refrão]
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêtê
+
+[Solo 8] Bm7    C#m7   F#m
+         <b>Bm7</b>    <b>C#m7</b>   <b>D#m</b>
+
+[Refrão]
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>D#m</b>
+Tê têtêrêtêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêtê
+
+[Solo 9] Bm7        C#m7     F#m
+         <b>Bm7</b>        <b>C#m7</b>     <b>D#m</b>
+
+[Refrão]
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêrêtê
+
+    <b>Bm7</b>
+Tê tê têtêrêtêrê
+ <b>C#m7</b>
+Tê têtêrêtêrê
+ <b>F#m</b>
+Tê têtêrêtêtê
+
+         <b>Bm7</b>   <b>C#m7</b>        <b>F#m</b>
+Taj Mahal          Taj Mahal
+       <b>Bm7</b>     <b>C#m7</b> <b>F#m</b>
+Taj Mahal          Taj Mahal
+       <b>Bm7</b>     <b>C#m7</b> <b>F#m</b>
+Taj Mahal              Taj Mahal
+ <b>Bm7</b>      <b>C#m7</b>        <b>D#m</b>
+Taj Mahal</pre></section>
+<div id="nav">
+ <button id="b-ant">&#8249;</button>
+ <button id="b-topo">TOPO</button>
+ <button id="b-mv">&minus;</button>
+ <span id="vel">18</span>
+ <button id="b-pv">+</button>
+ <button id="b-prox">&#8250;</button>
+</div>
+<div id="tp"><button id="tp-m">&minus;&frac12;</button><span id="tp-v"></span><button id="tp-p">+&frac12;</button><button id="tp-0">original</button></div>
+<div id="pedal">
+ <h3>Pedal</h3>
+ <p>Pareia o passador de p&aacute;gina como <b>teclado Bluetooth</b> (modo HID) e pise &mdash; o que ele mandar aparece ali embaixo.
+ Pra amarrar: toque em <b>aprender</b> e pise no interruptor que vai fazer aquilo.
+ Se o pedal estiver em modo MIDI, liga o MIDI primeiro.</p>
+ <div class="pl" id="pl-tog"><span class="lb">play / pausa</span><span class="vl" id="pv-tog">&mdash;</span><button data-a="tog">aprender</button></div>
+ <div class="pl" id="pl-prox"><span class="lb">pr&oacute;xima m&uacute;sica</span><span class="vl" id="pv-prox">&mdash;</span><button data-a="prox">aprender</button></div>
+ <div class="pl" id="pl-ant"><span class="lb">m&uacute;sica anterior</span><span class="vl" id="pv-ant">&mdash;</span><button data-a="ant">aprender</button></div>
+ <div id="psig">pise no pedal pra ver o que ele manda</div>
+ <div id="pmidi"></div>
+ <div id="pbt">
+  <button id="b-pmidi">ligar MIDI</button>
+  <button id="b-pzero">voltar ao padr&atilde;o</button>
+  <button id="b-pfecha">pronto</button>
+ </div>
+</div>
+<div id="flash"></div>
+<div id="edbar">
+ <button id="b-copia">copiar ordem</button>
+ <button id="b-orig">ordem original</button>
+ <button id="b-pronto">pronto</button>
+</div>
+<div id="undo"><span></span><button id="b-desfaz">DESFAZER</button></div>
+<div id="toast"></div>
+<div id="ov"><button id="ov-x">fechar</button><textarea readonly></textarea></div>
+<script>
+var SHOWS=[{"id": "casamento-2026-12-05", "nome": "05.12 · Casamento", "ordv": "58080f8210", "data": "2026-12-05"}];var M=[{"t": "Dívida", "k": "C"}, {"t": "Gostava Tanto de Você", "k": "A"}, {"t": "Ive Brussel", "k": "A"}, {"t": "Sina", "k": "A"}, {"t": "Palco", "k": "E"}, {"t": "Balança Pema", "k": "G"}, {"t": "Eu Te Devoro", "k": "D"}, {"t": "Final Feliz", "k": "D"}, {"t": "Rosa Norte", "k": "Ab"}, {"t": "Esperando Na Janela", "k": "D"}, {"t": "Xote da Alegria", "k": "G"}, {"t": "Me Abraça", "k": "A"}, {"t": "Mas Que Nada", "k": "Gm"}, {"t": "Alguém Me Avisou", "k": "G"}, {"t": "Cerveja de Garrafa (Fumaça Que Eu Faço)", "k": "E"}, {"t": "Pé Na Areia", "k": "D"}, {"t": "Bom Senso", "k": "D"}, {"t": "Conselho", "k": "G"}, {"t": "Borracho Y Loco", "k": "Em"}, {"t": "Beleza Rara", "k": "C"}, {"t": "Bebete Vãobora", "k": "F#m"}, {"t": "Alô Virgínia", "k": "A"}, {"t": "Falta Você", "k": "E"}, {"t": "Várias Queixas", "k": "G"}, {"t": "Coração Partido", "k": "F#"}, {"t": "Pingos de Amor", "k": "G"}, {"t": "O Descobridor Dos Sete Mares", "k": "Gm"}, {"t": "País Tropical", "k": "Em"}, {"t": "Saideira", "k": "Am"}, {"t": "Taj Mahal", "k": "F#m"}],cur=-1,aj=0,lock=null;
+var vel=18,tocando=false,ult=0,acc=0,raf=null,fimAuto=false;
+function G(id){return document.getElementById(id)}
+/* velocidade gravada POR TITULO (nao por indice: a ordem muda e embaralhava tudo) */
+function vk(i){return 'gnd_v:'+M[i].t}
+function ls(k,v){try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}}
+var _a=ls('gnd_aj'); if(_a)aj=+_a;
+var _t=ls('gnd_tema'); if(_t!==null)document.documentElement.dataset.t=_t;
+
+function fit(){
+ if(cur<0)return 0;
+ var sec=G('m'+cur),pre=sec.querySelector('pre'),c=+sec.dataset.cols||50;
+ var w=(document.documentElement.clientWidth-20)/c/0.601;
+ /* o teto de 32 e so do calculo automatico; o aj do A-/A+ soma DEPOIS,
+    senao em tela larga w ja passa de 32 e os botoes nao fazem nada */
+ var f=Math.max(8,Math.min(72,Math.max(9,Math.min(32,w))+aj));
+ pre.style.fontSize=f+'px';
+ return f;
+}
+function mostraVel(){G('vel').textContent=Math.round(vel)+' px/s'}
+function pinta(){
+ var a=G('b-play'),b=G('b-play2');
+ if(a){a.innerHTML=tocando?'&#10073;&#10073;':'&#9654;';a.classList.toggle('on',tocando)}
+ if(b){b.innerHTML=tocando?'&#10073;&#10073; PAUSA':'&#9654; ROLAR';b.classList.toggle('on',tocando)}
+}
+function play(){
+ if(tocando)return;
+ tocando=true;ult=0;acc=0;pinta();
+ raf=requestAnimationFrame(passo);trava();
+}
+function pausa(){
+ fimAuto=false;tocando=false;pinta();
+ if(raf)cancelAnimationFrame(raf);raf=null;
+}
+function passo(ts){
+ if(!tocando)return;
+ if(!ult)ult=ts;
+ var dt=(ts-ult)/1000;ult=ts;
+ if(dt>0.4)dt=0;
+ acc+=vel*dt;
+ var px=Math.floor(acc);
+ if(px>=1){acc-=px;var a=scrollY;scrollTo(0,scrollY+px);
+  if(scrollY===a){pausa();fimAuto=true;return}}
+ raf=requestAnimationFrame(passo);
+}
+function setVel(v){
+ vel=Math.max(4,Math.min(160,v));mostraVel();
+ if(cur>=0)ls(vk(cur),vel);
+}
+function abre(i){
+ pausa();
+ if(cur>=0)G('m'+cur).hidden=true;
+ cur=i;G('set').style.display='none';var s=G('m'+i);s.hidden=false;
+ G('now').innerHTML=numDe(i)+'. '+M[i].t+(M[i].vs?'<span class="vs">VS</span>':'')+'<i>'+M[i].k+'</i>';
+ G('nav').style.display='flex';document.body.classList.add('aberto');
+ var v=ls(vk(i));vel=v?+v:18;mostraVel();
+ tomAplica(i);fit();scrollTo(0,0);trava();
+}
+function volta(){
+ var _u=cur; pausa();G('tp').classList.remove('on');
+ if(cur>=0)G('m'+cur).hidden=true;
+ cur=-1;G('set').style.display='block';G('nav').style.display='none';
+ document.body.classList.remove('aberto');
+ pintaNow();scrollTo(0,0);
+ centra(_u);
+}
+/* voltar pra lista: a musica que estava aberta aparece centralizada e marcada (pedido dos guris: nada de rolar do topo ate a 40) */
+function centra(i){
+ [].forEach.call(document.querySelectorAll('#set li.ult'),function(l){l.classList.remove('ult')});
+ if(i==null||i<0)return;
+ var as=document.querySelectorAll('#set a[data-i="'+i+'"]'),a=null;
+ for(var k=0;k<as.length;k++){if(as[k].offsetParent!==null){a=as[k];break}}
+ if(!a)return; var li=a.closest('li')||a; li.classList.add('ult');
+ var r=li.getBoundingClientRect(); scrollTo(0,Math.max(0,scrollY+r.top+r.height/2-innerHeight/2));
+}
+function trava(){if(!navigator.wakeLock||lock)return;
+ navigator.wakeLock.request('screen').then(function(l){lock=l;
+  l.addEventListener('release',function(){lock=null})}).catch(function(){})}
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden)pausa(); else if(cur>=0)trava()});
+
+G('set').addEventListener('click',function(e){var a=e.target.closest('a[data-i]');
+ if(a&&!ED){e.preventDefault();abre(+a.dataset.i)}});
+G('b-set').onclick=volta;
+/* vizinho na ordem; o gerar_show.py troca esta funcao pela ordem visivel do indice */
+function viz(d){var as=[].slice.call(ulA().querySelectorAll('a[data-i]')).map(function(a){return +a.dataset.i});
+ var p=as.indexOf(cur);if(p<0)return null;var q=p+d;return (q>=0&&q<as.length)?as[q]:null}
+G('b-ant').onclick=function(){var i=viz(-1);if(i!==null)abre(i)};
+G('b-prox').onclick=function(){var i=viz(1);if(i!==null)abre(i)};
+G('b-mais').onclick=function(){aj+=1.5;ls('gnd_aj',aj);var f=fit();if(f)flash(Math.round(f)+' px',1)};
+G('b-menos').onclick=function(){aj-=1.5;ls('gnd_aj',aj);var f=fit();if(f)flash(Math.round(f)+' px',1)};
+/* TOPO: volta pro comeco da musica. se estava rolando (ou parou sozinho no fim), segue rolando */
+G('b-topo').onclick=function(){var seguir=tocando||fimAuto;pausa();scrollTo(0,0);flash('TOPO',1);if(seguir)play()};
+G('b-tema').onclick=function(){var d=document.documentElement;
+ d.dataset.t=d.dataset.t==='dark'?'':'dark';ls('gnd_tema',d.dataset.t)};
+G('b-play').onclick=function(){tocando?pausa():play()};
+G('b-pv').onclick=function(){setVel(vel*1.25)};
+G('b-mv').onclick=function(){setVel(vel/1.25)};
+
+function flash(t,sm){var f=G('flash');if(!f)return;f.innerHTML=t;
+ f.classList.remove('on');f.classList.remove('sm');if(sm)f.classList.add('sm');
+ void f.offsetWidth;f.classList.add('on')}
+
+/* ---- toque na cifra ----
+   encostar: para na hora. encostar de novo: volta. arrastar: rola na mao e fica parado.
+   a <section> tem touch-action:none, entao o navegador nao rola nem dispara
+   pointercancel no meio do gesto -- era isso que comia o play no palco.
+   em troca, a rolagem manual e feita aqui (vertical na pagina, horizontal no <pre>). */
+var px0=0,py0=0,pxl=0,pyl=0,dn=false,mov=false,era=false,hor=false;
+function noCorpo(e){
+ return cur>=0 && !(e.target.closest&&e.target.closest('#nav,#bar,#edbar,#ov,#pedal,#tp'));
+}
+document.addEventListener('pointerdown',function(e){
+ if(!noCorpo(e))return;
+ px0=pxl=e.clientX;py0=pyl=e.clientY;dn=true;mov=false;hor=false;era=tocando;
+ if(tocando){pausa();flash('&#10073;&#10073;')}
+},{passive:true});
+document.addEventListener('pointermove',function(e){
+ if(!dn)return;
+ var dx=e.clientX-pxl,dy=e.clientY-pyl;
+ if(!mov&&(Math.abs(e.clientX-px0)>14||Math.abs(e.clientY-py0)>14)){
+  mov=true;hor=Math.abs(e.clientX-px0)>Math.abs(e.clientY-py0)*1.6;
+ }
+ if(mov){
+  if(hor){var s=G('m'+cur),pre=s&&s.querySelector('pre');if(pre)pre.scrollLeft-=dx}
+  else scrollBy(0,-dy);
+ }
+ pxl=e.clientX;pyl=e.clientY;
+},{passive:true});
+function solta(){
+ if(!dn)return;dn=false;
+ if(cur<0||mov)return;
+ if(!era){play();flash('&#9654;')}
+}
+document.addEventListener('pointerup',solta);
+document.addEventListener('pointercancel',solta);
+
+/* ---- pedal: passador de pagina em modo teclado (HID) ou MIDI ---- */
+var PADRAO={tog:'Space',prox:'ArrowRight',ant:'ArrowLeft'};
+var PED={tog:PADRAO.tog,prox:PADRAO.prox,ant:PADRAO.ant},ouv=null;
+try{var _pd=ls('gnd_pedal');if(_pd){var o=JSON.parse(_pd);if(o&&o.tog!==undefined)PED=o}}catch(e){}
+function nomeSinal(s){
+ if(!s)return '\u2014';
+ if(s.indexOf('m:')===0){var p=s.split(':');
+  return 'MIDI '+(p[1]==='cc'?'CC '+p[2]:'nota '+p[2])+' \u00b7 ch '+p[3]}
+ return s;
+}
+function pedPinta(){
+ ['tog','prox','ant'].forEach(function(k){
+  var v=G('pv-'+k),l=G('pl-'+k);
+  if(v)v.textContent=nomeSinal(PED[k]);
+  if(l)l.classList.toggle('ouvindo',ouv===k);
+ });
+}
+function pedSinal(s){
+ var el=G('psig');if(el)el.textContent='recebido: '+nomeSinal(s);
+ if(ouv){PED[ouv]=s;ouv=null;ls('gnd_pedal',JSON.stringify(PED));pedPinta();return true}
+ return false;
+}
+function pedAgir(s){
+ if(cur<0)return false;
+ if(s===PED.tog){tocando?pausa():play();flash(tocando?'&#9654;':'&#10073;&#10073;');return true}
+ if(s===PED.prox){var i=viz(1);if(i!==null)abre(i);return true}
+ if(s===PED.ant){var j=viz(-1);if(j!==null)abre(j);return true}
+ return false;
+}
+addEventListener('keydown',function(e){
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ var tg=e.target&&e.target.tagName;
+ if(tg==='INPUT'||tg==='TEXTAREA')return;
+ var s=e.code||e.key;
+ if(pedSinal(s)){e.preventDefault();return}
+ if(pedAgir(s))e.preventDefault();
+});
+function midiMsg(ev){
+ var d=ev.data,st=d[0]&0xf0,ch=(d[0]&0x0f)+1,s=null;
+ if(st===0x90&&d[2]>0)s='m:nota:'+d[1]+':'+ch;
+ else if(st===0xb0&&d[2]>0)s='m:cc:'+d[1]+':'+ch;
+ if(!s)return;
+ if(pedSinal(s))return;
+ pedAgir(s);
+}
+function midiOn(){
+ var el=G('pmidi');
+ if(!navigator.requestMIDIAccess){
+  if(el)el.textContent='este navegador nao tem Web MIDI aqui -- use o pedal em modo teclado Bluetooth';return}
+ if(el)el.textContent='pedindo acesso MIDI...';
+ navigator.requestMIDIAccess({sysex:false}).then(function(a){
+  function liga(){var ns=[];a.inputs.forEach(function(i){ns.push(i.name);i.onmidimessage=midiMsg});
+   if(el)el.textContent=ns.length?('MIDI ligado: '+ns.join(', ')):'MIDI ligado, nenhuma entrada vista ainda';}
+  liga();a.onstatechange=liga;
+ }).catch(function(err){if(el)el.textContent='MIDI indisponivel ('+(err&&err.name||'erro')+')'});
+}
+var bp=G('b-ped');if(bp)bp.onclick=function(){G('pedal').style.display='flex';ouv=null;pedPinta()};
+var bf=G('b-pfecha');if(bf)bf.onclick=function(){ouv=null;G('pedal').style.display='none';pedPinta()};
+var bz=G('b-pzero');if(bz)bz.onclick=function(){
+ PED={tog:PADRAO.tog,prox:PADRAO.prox,ant:PADRAO.ant};
+ ls('gnd_pedal',JSON.stringify(PED));pedPinta();G('psig').textContent='voltou ao padrao';};
+var bm=G('b-pmidi');if(bm)bm.onclick=midiOn;
+var pd=G('pedal');if(pd)pd.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('button[data-a]');
+ if(b){b.blur();ouv=b.dataset.a;G('psig').textContent='pise no pedal agora...';pedPinta()}
+});
+pedPinta();
+
+addEventListener('resize',fit);
+addEventListener('orientationchange',function(){setTimeout(fit,120)});
+/* ---- TOM (transpose) por musica: mad_tr:<titulo> = semitons ----
+   so mexe nos <b> (acordes). cada acorde fica na coluna original; se o vizinho cresceu,
+   empurra o minimo e mantem 1 espaco onde havia espaco. letra nao muda. */
+var TR_ORIG={},NS=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],NF=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+var FLAT_MAJ=[0,1,0,1,0,1,0,0,1,0,1,0],FLAT_MIN=[1,0,1,1,0,1,0,1,0,0,1,0];
+var SEM={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function semi(l,a){return (SEM[l]+(a==='#'?1:a==='b'?-1:0)+12)%12}
+function tomBase(i){var m=/^([A-G])(#|b)?(m(?!aj))?/.exec(M[i].k||'');return m?{n:semi(m[1],m[2]),mi:!!m[3]}:null}
+function trDe(i){var v=+(ls('gnd_tr:'+M[i].t)||0);return ((v%12)+12)%12}
+function trTxt(t){t=t>6?t-12:t;return t===0?'':(t>0?'+'+t:'−'+(-t))}
+function tomNome(b,t){var n=(b.n+t)%12,fl=(b.mi?FLAT_MIN:FLAT_MAJ)[n];return (fl?NF:NS)[n]+(b.mi?'m':'')}
+function acorde(c,t,fl){
+ var A=fl?NF:NS;
+ function r(_,l,a){return A[(semi(l,a)+t)%12]}
+ return c.replace(/^([A-G])(#|b)?/,r).replace(/\/([A-G])(#|b)?/,function(_,l,a){return '/'+A[(semi(l,a)+t)%12]});
+}
+function vlen(h){return h.replace(/&[a-z0-9#]+;/gi,'x').length}
+function linhaTr(ln,t,fl){
+ if(ln.indexOf('<b>')<0)return ln;
+ var re=/<b>([\s\S]*?)<\/b>|( +)|([^< ]+)/g,m,out='',oc=0,c=0,gap=false;
+ while((m=re.exec(ln))){
+  if(m[2]!==undefined){c+=m[2].length;gap=true;continue}
+  var orig,novo,bold=m[1]!==undefined;
+  if(bold){orig=vlen(m[1]);var nv=/^[A-G]/.test(m[1])?acorde(m[1],t,fl):m[1];novo='<b>'+nv+'</b>';var nl=vlen(nv)}
+  else{orig=vlen(m[3]);novo=m[3];var nl=orig}
+  var pad=c-oc;if(gap&&pad<1)pad=1;if(pad<0)pad=0;
+  out+=' '.repeat(pad)+novo;oc+=pad+nl;c+=orig;gap=false;
+ }
+ return out;
+}
+function tomAplica(i){
+ var b=tomBase(i),bt=G('b-tom'),pre=G('m'+i).querySelector('pre');
+ if(!(i in TR_ORIG))TR_ORIG[i]=pre.innerHTML;
+ var t=b?trDe(i):0;
+ if(!b){bt.disabled=true;bt.textContent='TOM';bt.classList.remove('on');G('tp').classList.remove('on');pre.innerHTML=TR_ORIG[i];return}
+ bt.disabled=false;
+ var fl=(b.mi?FLAT_MIN:FLAT_MAJ)[(b.n+t)%12];
+ pre.innerHTML=t?TR_ORIG[i].split('\n').map(function(l){return linhaTr(l,t,fl)}).join('\n'):TR_ORIG[i];
+ var nome=tomNome(b,t),dt=trTxt(t);
+ bt.textContent=t?nome:'TOM';bt.classList.toggle('on',!!t);
+ G('tp-v').innerHTML=nome+'<small>'+(t?'original '+tomNome(b,0)+' · '+dt:'original')+'</small>';
+ var ni=G('now').querySelector('i');if(ni)ni.textContent=t?(nome+' ('+dt+')'):M[i].k;
+ [].forEach.call(document.querySelectorAll('a[data-i="'+i+'"] .k'),function(k){
+  if(k.dataset.k0===undefined)k.dataset.k0=k.textContent;
+  k.textContent=t?k.dataset.k0.replace(/^[A-G](#|b)?m?/,nome+' ('+dt+')'):k.dataset.k0});
+}
+function tomMuda(d){if(cur<0||!tomBase(cur))return;var t=d===0?0:(trDe(cur)+d+12)%12;
+ ls('gnd_tr:'+M[cur].t,t);tomAplica(cur);fit();flash(tomNome(tomBase(cur),t),1)}
+G('b-tom').onclick=function(){G('tp').classList.toggle('on')};
+G('tp-m').onclick=function(){tomMuda(-1)};
+G('tp-p').onclick=function(){tomMuda(1)};
+G('tp-0').onclick=function(){tomMuda(0)};
+/* indice ja mostra o tom transposto */
+(function(){for(var i=0;i<M.length;i++){var b=tomBase(i),t=b?trDe(i):0;if(!t)continue;var nome=tomNome(b,t),dt=trTxt(t);
+ [].forEach.call(document.querySelectorAll('a[data-i="'+i+'"] .k'),function(k){k.dataset.k0=k.textContent;
+  k.textContent=k.dataset.k0.replace(/^[A-G](#|b)?m?/,nome+' ('+dt+')')})}})();
+pinta();/* ---- playlist de shows ---- */
+var SH=null,ED=false,FORA={};
+function ulDe(id){return document.querySelector('#set ul.show[data-show="'+id+'"]')}
+function ulA(){return ulDe(SH)}
+function itensDe(ul){return [].slice.call(ul.children)}
+function itens(){return itensDe(ulA())}
+function ids(){return itens().map(function(li){return li.dataset.id})}
+function renumDe(ul){var n=0;itensDe(ul).forEach(function(li){
+ if(li.classList.contains('sec'))return;n++;var s=li.querySelector('.n');if(s)s.textContent=n})}
+function renum(){renumDe(ulA())}
+function salva(){ls('gnd_ordem:'+SH,JSON.stringify(ids()));ls('gnd_ordem_v:'+SH,ulA().dataset.ordv);
+ ls('gnd_fora:'+SH,JSON.stringify(FORA[SH]||[]));if(typeof envia==='function')envia(SH)}
+function chv(id){return String(id||'').replace(/^x:/,'t:')}
+function aplica(id){
+ /* carimbo diferente = arquivo novo com outra ordem pra este show: vale a do arquivo.
+    mexidas (ordem e musicas tiradas) valem ate o proximo arquivo. */
+ var ul=ulDe(id),ordv=ul.dataset.ordv;FORA[id]=[];
+ if(ls('gnd_ordem_v:'+id)!==ordv){ls('gnd_ordem:'+id,'');ls('gnd_fora:'+id,'');ls('gnd_ordem_v:'+id,ordv);return}
+ try{FORA[id]=JSON.parse(ls('gnd_fora:'+id)||'[]')||[]}catch(e){FORA[id]=[]}
+ var mp={},arq=itensDe(ul).map(function(li){return chv(li.dataset.id)});
+ itensDe(ul).forEach(function(li,k){mp[arq[k]]=li});
+ FORA[id].forEach(function(f){if(mp[f]&&mp[f].parentNode)mp[f].remove()});
+ var raw=ls('gnd_ordem:'+id),o=null;try{o=JSON.parse(raw||'null')}catch(e){}
+ if(o&&o.length){
+  o=o.map(chv);var novos=[];
+  for(var i=0;i<arq.length;i++)if(o.indexOf(arq[i])<0&&FORA[id].indexOf(arq[i])<0)novos.push({id:arq[i],ant:i>0?arq[i-1]:null});
+  o.forEach(function(x){if(mp[x]&&FORA[id].indexOf(x)<0)ul.appendChild(mp[x])});
+  novos.forEach(function(nn){var a=nn.ant&&mp[nn.ant]&&mp[nn.ant].parentNode===ul?mp[nn.ant]:null;
+   if(a)ul.insertBefore(mp[nn.id],a.nextSibling);else ul.insertBefore(mp[nn.id],ul.firstChild)});
+ }
+ renumDe(ul);
+}
+function mostraShow(id){
+ SH=id;ls('gnd_show',id);
+ SHOWS.forEach(function(s){ulDe(s.id).hidden=(s.id!==id)});
+ var s=SHOWS.filter(function(x){return x.id===id})[0];G('shn').textContent=s?('show '+s.nome):'';if(typeof selo==='function')selo();
+}
+function numDe(i){var a=ulA().querySelector('a[data-i="'+i+'"]');return a?a.querySelector('.n').textContent:(i+1)}
+function editar(on){ED=on;document.body.classList.toggle('edit',on);
+ G('edbar').style.display=on?'flex':'none';G('b-ed').classList.toggle('on',on);
+ if(!on){fechaUndo();scrollTo(0,0)}}
+var tmr=null;
+function aviso(m){var t=G('toast');t.textContent=m;t.classList.add('on');
+ clearTimeout(tmr);tmr=setTimeout(function(){t.classList.remove('on')},1600)}
+/* tirar musica do show, com desfazer */
+var ult=null,tmU=null;
+function fechaUndo(){G('undo').style.display='none';ult=null;clearTimeout(tmU)}
+function tira(li){
+ var ul=li.parentNode,ant=li.previousElementSibling;li.remove();
+ (FORA[SH]=FORA[SH]||[]).push(chv(li.dataset.id));
+ ult={li:li,ul:ul,ant:ant,sh:SH};renum();salva();
+ var t=li.querySelector('.t');G('undo').querySelector('span').textContent='"'+(t?t.textContent:'')+'" saiu do show';
+ G('undo').style.display='flex';clearTimeout(tmU);tmU=setTimeout(fechaUndo,7000);
+}
+function desfaz(){
+ if(!ult)return;var u=ult;fechaUndo();
+ if(u.ant&&u.ant.parentNode===u.ul)u.ul.insertBefore(u.li,u.ant.nextSibling);else u.ul.insertBefore(u.li,u.ul.firstChild);
+ FORA[u.sh]=(FORA[u.sh]||[]).filter(function(x){return x!==chv(u.li.dataset.id)});
+ renumDe(u.ul);salva();
+}
+G('b-desfaz').onclick=desfaz;
+function texto(){
+ var out=[],n=0,s=SHOWS.filter(function(x){return x.id===SH})[0];
+ itens().forEach(function(li){
+  if(li.classList.contains('sec')){out.push('');out.push(li.querySelector('.t').textContent)}
+  else{n++;out.push(n+'. '+li.querySelector('.t').textContent+(li.classList.contains('off')?'  (sem cifra)':''))}});
+ return ('SHOW '+(s?s.nome:'')+'\n'+out.join('\n')).replace(/\n\n\n+/g,'\n\n');
+}
+function caiNaTela(t){var o=G('ov');o.querySelector('textarea').value=t;o.style.display='flex';o.querySelector('textarea').select()}
+G('ov-x').onclick=function(){G('ov').style.display='none'};
+G('b-ed').onclick=function(){editar(!ED)};
+G('b-pronto').onclick=function(){editar(false)};
+G('b-orig').onclick=function(){ls('gnd_ordem:'+SH,'');ls('gnd_fora:'+SH,'');envia(SH);setTimeout(function(){location.reload()},MESTRE?600:0)};
+G('b-copia').onclick=function(){var t=texto();
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){aviso('ordem copiada')},function(){caiNaTela(t)})}
+ else caiNaTela(t)};
+/* ---- capa ---- */
+function nomeShow(id){var s=SHOWS.filter(function(x){return x.id===id})[0];return s?s.nome:''}
+function pintaNow(){G('now').innerHTML=document.body.classList.contains('capa')?'GANDAIA':('GANDAIA<i>'+nomeShow(SH)+'</i>')}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function contagem(ul){var set=0,res=0,naRes=false;
+ [].forEach.call(ul.children,function(li){
+  if(li.classList.contains('sec')){naRes=/RESERVA/i.test(li.textContent);return}
+  if(naRes)res++;else set++});
+ return set+' músicas'+(res?' · '+res+' na reserva':'')}
+function capa(){
+ if(ED)editar(false);fechaUndo();
+ var h=hoje(),prox=null;
+ SHOWS.slice().sort(function(a,b){return a.data<b.data?-1:1}).forEach(function(s){if(!prox&&s.data>=h)prox=s.id});
+ [].forEach.call(document.querySelectorAll('#cards .card'),function(c){
+  var id=c.dataset.s,passou=c.dataset.data<h;
+  c.querySelector('.qt').textContent=contagem(ulDe(id));
+  c.classList.toggle('prox',id===prox);c.classList.toggle('passou',passou);
+  c.querySelector('.tag').textContent=id===prox?'PRÓXIMO SHOW':(passou?'JÁ TOCADO':'');
+ });
+ G('set').style.display='none';G('capa').style.display='block';
+ document.body.classList.add('capa');document.body.classList.remove('indice');pintaNow();scrollTo(0,0);
+}
+function entra(id){
+ mostraShow(id);G('capa').style.display='none';G('set').style.display='block';
+ document.body.classList.remove('capa');document.body.classList.add('indice');pintaNow();scrollTo(0,0);
+}
+G('cards').addEventListener('click',function(e){var c=e.target.closest('.card');if(c)entra(c.dataset.s)});
+G('b-capa').onclick=capa;
+G('set').addEventListener('click',function(e){var b=e.target.closest('.rm');
+ if(b&&ED){e.preventDefault();e.stopPropagation();tira(b.closest('li'))}});
+/* arrastar pelo punho */
+var dg=null,dgy=0,dgraf=null;
+function sobLupa(){var y=Math.max(70,Math.min(dgy,innerHeight-140));
+ var el=document.elementFromPoint(Math.round(innerWidth/2),y);return el&&el.closest?el.closest('#set ul.show>li'):null}
+function reordena(){var li=sobLupa();if(!li||li===dg||li.parentNode!==dg.parentNode)return;
+ var r=li.getBoundingClientRect();
+ if(dgy<r.top+r.height/2)dg.parentNode.insertBefore(dg,li);else dg.parentNode.insertBefore(dg,li.nextSibling);renum()}
+function pulso(){if(!dg)return;var h=innerHeight;
+ if(dgy<140)scrollBy(0,-16);else if(dgy>h-170)scrollBy(0,16);reordena();dgraf=requestAnimationFrame(pulso)}
+function dgMove(e){if(!dg)return;dgy=e.clientY;if(e.cancelable)e.preventDefault();reordena()}
+function dgFim(){if(!dg)return;
+ removeEventListener('pointermove',dgMove,{passive:false});removeEventListener('pointerup',dgFim);removeEventListener('pointercancel',dgFim);
+ if(dgraf)cancelAnimationFrame(dgraf);dgraf=null;
+ dg.classList.remove('drag');document.body.classList.remove('arrastando');
+ var li=dg;dg=null;renum();salva();li.scrollIntoView({block:'nearest'})}
+G('set').addEventListener('pointerdown',function(e){if(!ED)return;var h=e.target.closest('.gr');if(!h)return;
+ e.preventDefault();dg=h.closest('li');dgy=e.clientY;dg.classList.add('drag');document.body.classList.add('arrastando');
+ addEventListener('pointermove',dgMove,{passive:false});addEventListener('pointerup',dgFim);addEventListener('pointercancel',dgFim);
+ dgraf=requestAnimationFrame(pulso)});
+/* migra a ordem salva do arquivo antigo (um show so) pro show do 10.10 */
+(function(){var v=ls('gnd_ordem_v');if(!v)return;
+ SHOWS.forEach(function(s){if(s.ordv===v&&!ls('gnd_ordem_v:'+s.id)){
+  ls('gnd_ordem:'+s.id,ls('gnd_ordem')||'');ls('gnd_ordem_v:'+s.id,v)}});
+ ls('gnd_ordem','');ls('gnd_ordem_v','')})();
+/* ---- SINCRONIA: o MESTRE (tablet do Mad, aberto uma vez com ?mestre=1) manda ordem + tiradas;
+   os outros recebem ao vivo pelo ntfy.sh. Sem internet tudo continua igual, so local. ---- */
+var NT='https://ntfy.sh/cifragandaia-4722-ordem-9968',ORIG={},SYNC_ON=false;
+(function(){var q=/[?&]mestre=([01])/.exec(location.search);if(q)ls('gnd_mestre',q[1]==='1'?'1':'')})();
+var MESTRE=ls('gnd_mestre')==='1';
+SHOWS.forEach(function(s){ORIG[s.id]=itensDe(ulDe(s.id)).slice()});
+function syncTs(id){return +(ls('gnd_sync_ts:'+id)||0)}
+function idx(id,lista){var arq=ORIG[id].map(function(li){return chv(li.dataset.id)});
+ return lista.map(function(x){return arq.indexOf(chv(x))}).filter(function(k){return k>=0})}
+function pacote(id,ts){var o=[],f=[];try{o=JSON.parse(ls('gnd_ordem:'+id)||'[]')||[]}catch(e){}
+ try{f=JSON.parse(ls('gnd_fora:'+id)||'[]')||[]}catch(e){}
+ return JSON.stringify({id:id,ts:ts,v:ulDe(id).dataset.ordv,o:idx(id,o),f:idx(id,f)})}
+function posta(id,ts){try{fetch(NT,{method:'POST',body:pacote(id,ts)}).catch(function(){})}catch(e){}}
+function envia(id){if(!MESTRE)return;var ts=Date.now();ls('gnd_sync_ts:'+id,ts);posta(id,ts)}
+function recebe(m){if(!m||!ORIG[m.id]||m.v!==ulDe(m.id).dataset.ordv||!(m.ts>syncTs(m.id)))return false;
+ var id=m.id,arq=ORIG[id].map(function(li){return chv(li.dataset.id)});
+ ls('gnd_ordem:'+id,JSON.stringify((m.o||[]).map(function(k){return arq[k]}).filter(Boolean)));
+ ls('gnd_fora:'+id,JSON.stringify((m.f||[]).map(function(k){return arq[k]}).filter(Boolean)));
+ ls('gnd_ordem_v:'+id,m.v);ls('gnd_sync_ts:'+id,m.ts);
+ if(MESTRE&&ED&&id===SH)return true; /* o mestre nao e atropelado no meio da edicao */
+ var ul=ulDe(id);ORIG[id].forEach(function(li){ul.appendChild(li)});aplica(id);
+ if(id===SH&&!document.body.classList.contains('capa'))aviso('ordem atualizada');
+ if(document.body.classList.contains('capa'))capa();
+ return true}
+function msgDe(txt){try{var e=JSON.parse(txt);return e.event==='message'?JSON.parse(e.message):null}catch(x){return null}}
+function selo(){var p=G('shn');if(!p)return;var b=p.querySelector('.sy');if(!b){b=document.createElement('span');b.className='sy';p.appendChild(b)}
+ b.textContent=SYNC_ON?(MESTRE?'  · ● AO VIVO (mestre)':'  · ● AO VIVO'):'  · ○ só local';b.style.color=SYNC_ON?'var(--ok,#3ddc84)':'var(--dim,#888)'}
+function liga_sync(){
+ fetch(NT+'/json?poll=1&since=12h').then(function(r){return r.text()}).then(function(t){
+  var vistos={};t.split('\n').forEach(function(l){var m=msgDe(l);if(m){vistos[m.id]=1;recebe(m)}});
+  /* a mensagem some do servidor em ~12 h: quem tem a ultima ordem republica (mesmo carimbo de tempo, nao atropela) */
+  SHOWS.forEach(function(s){if(!vistos[s.id]&&syncTs(s.id))posta(s.id,syncTs(s.id))});
+ }).catch(function(){}).then(function(){
+  try{var es=new EventSource(NT+'/sse');
+   es.onopen=function(){SYNC_ON=true;selo()};es.onerror=function(){SYNC_ON=false;selo()};
+   es.onmessage=function(e){var m=msgDe(e.data);if(m)recebe(m)}}catch(e){}
+ });
+}
+SHOWS.forEach(function(s){aplica(s.id)});
+(function(){var q=ls('gnd_show');mostraShow(SHOWS.some(function(s){return s.id===q})?q:SHOWS[0].id)})();
+capa();
+mostraVel();
+selo();liga_sync();
+</script></body></html>
